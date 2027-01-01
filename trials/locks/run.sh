@@ -107,7 +107,7 @@ import path from "node:path";
 export default { output: "export", turbopack: { root: path.resolve(import.meta.dirname, "../..") } };
 X
 echo 'export default function L({children}:{children:React.ReactNode}){return <html><body>{children}</body></html>}' > core/web/app/layout.tsx
-echo 'import { packages } from "../generated/packages"; export default function P(){return <main>goi:{Object.keys(packages).join()||"khong"}{Object.values(packages).flat().map(b=><b.Canvas key={b.id}/>)}</main>}' > core/web/app/page.tsx
+echo '"use client"; import { packages } from "../generated/packages"; export default function P(){return <main>goi:{Object.keys(packages).join()||"khong"}{Object.values(packages).flat().map(b=><b.Canvas key={b.id}/>)}</main>}' > core/web/app/page.tsx
 echo '{"compilerOptions":{"strict":true,"jsx":"react-jsx","module":"esnext","moduleResolution":"bundler","target":"es2022","lib":["dom","es2022"],"noEmit":true,"skipLibCheck":true,"esModuleInterop":true,"allowJs":true,"incremental":true,"isolatedModules":true,"resolveJsonModule":true,"plugins":[{"name":"next"}]},"include":["**/*.ts","**/*.tsx",".next/types/**/*.ts"],"exclude":["node_modules"]}' > core/web/tsconfig.json
 echo '{"name":"@pkg/sample","version":"1.0.0","dependencies":{"@core/contract":"workspace:*","clsx":"^2"},"peerDependencies":{"react":"^19"},"devDependencies":{"@types/react":"^19"}}' > packages/sample/frontend/package.json
 echo '"use client"; import { useState } from "react"; import clsx from "clsx"; import type { Block } from "@core/contract";

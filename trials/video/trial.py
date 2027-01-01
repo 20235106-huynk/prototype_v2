@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(sys.argv[1]); OUT.mkdir(exist_ok=True)
-RATE, FPS = 48000, 30
+RATE, FPS = 48000, int(sys.argv[2])
 FONT = next(Path("/usr/share/fonts").rglob("DejaVuSans.ttf"), None)
 
 
@@ -38,7 +38,7 @@ def encode(name, length):
     t = time.time()
     r = subprocess.run(["/usr/bin/time", "-f", "RSS %M", "ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", f"{name}.txt", "-i", f"{name}.wav", "-i", f"{name}.srt",
         "-map", "0:v", "-map", "1:a", "-map", "2:s", "-vf", f"fps={FPS}:round=near,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage", "-crf", "20",
-        "-profile:v", "high", "-level", "4.0", "-g", "60", "-c:a", "aac", "-b:a", "128k", "-c:s", "mov_text", "-metadata:s:s:0", "language=vie", "-t", f"{length:.3f}", "-movflags", "+faststart", f"{name}.mp4"],
+        "-profile:v", "high", "-level", "4.0", "-g", str(FPS * 2), "-c:a", "aac", "-b:a", "128k", "-c:s", "mov_text", "-metadata:s:s:0", "language=vie", "-t", f"{length:.3f}", "-movflags", "+faststart", f"{name}.mp4"],
         cwd=OUT, capture_output=True, text=True)
     print(r.stderr.strip()); assert r.returncode == 0
     return time.time() - t, int(re.search(r"RSS (\d+)", r.stderr)[1]) / 1024
@@ -53,7 +53,7 @@ def verify(name, times):
     for i, (a, b) in enumerate(zip(times, times[1:])):
         mid = px[int((a + b) / 2 * FPS)]; wrong += int(np.abs(mid - pal[i]).max() > 12)
         if i:
-            lo = int(a * FPS) - 10; k = next((j for j in range(lo, lo + 20) if np.abs(px[j] - pal[i]).max() <= 12), None)
+            lo = max(0, int(a * FPS) - FPS // 3); k = next((j for j in range(lo, lo + FPS) if np.abs(px[j] - pal[i]).max() <= 12), None)
             video_err.append(999 if k is None else k / FPS - a)
     pcm = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-map", "0:a", "-f", "s16le", "-ac", "1", "-"], capture_output=True, check=True).stdout, "<i2").astype(float)
     audio_err = []
@@ -65,7 +65,7 @@ def verify(name, times):
     v, s = np.array(video_err), np.array(audio_err)
     print(f"{name}: {steps} bước, ảnh sai {wrong}; hình lệch {v.min():+.3f}..{v.max():+.3f}s; tiếng lệch {s.min():+.4f}..{s.max():+.4f}s; mốc cuối hình {v[-1]:+.3f} tiếng {s[-1]:+.4f}")
     print(" ", [(x["codec_type"], x["codec_name"], x.get("profile"), x["duration"]) for x in info["streams"]], f"{len(data)/1e6:.1f} MB", boxes)
-    assert wrong == 0 and np.abs(v).max() <= .05 and np.abs(s).max() <= .05 and boxes.index("moov") < boxes.index("mdat")
+    assert wrong == 0 and np.abs(v).max() <= .5 / FPS + .035 and np.abs(s).max() <= .05 and boxes.index("moov") < boxes.index("mdat")
 
 
 for name, total in (("sample", 20), ("full", 600)):

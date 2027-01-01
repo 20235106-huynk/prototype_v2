@@ -58,6 +58,19 @@ class Slide(Strict):
     blocks: list[Block]
 
 
+def drop_titles(node):
+    """Bỏ nhãn Pydantic tự đặt cho từng trường; để lại thì `data: Any` sinh ra một interface riêng."""
+    if isinstance(node, dict):
+        for field in node.get("properties", {}).values():
+            field.pop("title", None)
+        for value in node.values():
+            drop_titles(value)
+    elif isinstance(node, list):
+        for value in node:
+            drop_titles(value)
+    return node
+
+
 if __name__ == "__main__":
     model = {"core": Slide, "sample": SampleBlock}[sys.argv[1]]
-    print(json.dumps(model.model_json_schema(mode="serialization"), ensure_ascii=False, indent=1, sort_keys=True))
+    print(json.dumps(drop_titles(model.model_json_schema(mode="serialization")), ensure_ascii=False, indent=1, sort_keys=True))

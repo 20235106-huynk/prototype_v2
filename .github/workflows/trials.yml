@@ -43,11 +43,14 @@ jobs:
         env: {DSN: "postgresql://postgres:trial@localhost:5432/postgres"}
   video:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {fps: [10, 30]}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg time
-      - run: uv run --no-project --python 3.13 --with pillow --with numpy trials/video/trial.py out
+      - run: uv run --no-project --python 3.13 --with pillow --with numpy trials/video/trial.py out ${{ matrix.fps }}
       - uses: actions/upload-artifact@v6
-        with: {name: video-sample, path: out/sample.mp4}
+        with: {name: "video-sample-${{ matrix.fps }}", path: out/sample.mp4}
