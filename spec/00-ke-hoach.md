@@ -7,7 +7,7 @@ Trạng thái: bản nháp ngày 01/01/2027, chờ chủ dự án duyệt.
 1. Core là phần nền: chứa mọi thứ dùng chung, không biết tên môn nào.
 2. Package gói trọn một môn: code máy chủ, giao diện, thư viện gọi ngoài, logic xử lý và dữ liệu.
 3. Repo mới, không phát triển tiếp trong repo v1.
-4. Bản đầu hoàn thiện core và package tiếng Anh.
+4. Bản đầu gồm core và package tiếng Anh, làm theo hai giai đoạn: core trước.
 
 ## 2. Bài học từ v1
 
@@ -29,9 +29,9 @@ Một câu hỏi để xếp chỗ: **bỏ package này đi thì còn môn nào 
 | Tài khoản, credit, kho file | Cách dạy, loại tiết, tùy chọn cho giáo viên |
 | Đọc tài liệu, OCR, chia mục và trích dẫn | Nhận ra từ vựng, ngữ pháp, hội thoại trong tài liệu |
 | Khung chạy AI, tiến độ, hủy, hoàn tiền | Prompt và bước kiểm tra riêng của môn |
-| Khung slide, khối chung (chữ, ảnh, bảng, câu hỏi, công thức) | Khối từ vựng, mẫu câu, hội thoại, sửa lỗi sai |
+| Khung slide, khối chung (chữ, ảnh, bảng, âm thanh, câu hỏi) | Khối từ vựng, mẫu câu, hội thoại, luyện âm, bài nghe |
 | Khung sửa slide, trình chiếu, PowerPoint, video | Phần vẽ, phần sửa và phần xuất PowerPoint của các khối đó |
-| Khung giọng đọc và giọng tiếng Việt | Giọng tiếng Anh, chia vai hội thoại, phiên âm IPA |
+| Khung giọng đọc và giọng tiếng Việt | Giọng tiếng Anh, chia vai hội thoại |
 
 Cột phải là giả định để viết nháp; phạm vi thật của package được chốt ở file `packages/english/01`.
 
@@ -69,26 +69,47 @@ spec/               core/, packages/english/, decisions/
 | `packages/english/01-pham-vi.md` | Cấp học, loại tiết, ngôn ngữ trên slide và lời đọc |
 | `packages/english/02-noi-dung-va-khoi.md` | Các khối, dữ liệu, cách vẽ, sửa và xuất |
 | `packages/english/03-quy-trinh-va-kiem-tra.md` | Package chen việc gì vào từng bước, kiểm tra lỗi gì |
-| `packages/english/04-am-thanh-va-dich-vu-ngoai.md` | Giọng tiếng Anh, từ điển, phiên âm, chi phí, bản quyền |
+| `packages/english/04-am-thanh-va-dich-vu-ngoai.md` | Giọng tiếng Anh, nhận dạng file nghe, chi phí, bản quyền |
 
 Quyết định khó đổi ghi ở `decisions/`, mỗi quyết định một file ngắn. Backlog chỉ chia sau khi spec được duyệt và để ngoài thư mục `spec/`.
 
-## 5. Thứ tự viết
+## 5. Hai giai đoạn
+
+Chủ dự án chốt ngày 02/01/2027: làm core trước, package tiếng Anh sau.
+
+### Giai đoạn 1: core
 
 | Đợt | Việc | Xong khi |
 |---|---|---|
-| 1 | `core/01`, `core/02`, `packages/english/01` | Chủ dự án duyệt phạm vi và ranh giới |
-| 2 | `core/03`, `core/04`, `packages/english/02`, `packages/english/03` viết cùng nhau | Mọi nhu cầu của tiếng Anh đi qua hợp đồng, core không có ngoại lệ nào |
-| 3 | Thử hợp đồng trên giấy với một bài tiếng Anh thật, rồi với Toán | Toán không cần sửa core; nếu cần thì sửa hợp đồng, không thêm ngoại lệ |
-| 4 | `core/05` đến `core/09`, `packages/english/04` | Chủ dự án duyệt cả bộ |
-| 5 | Chia backlog | Mỗi thẻ trỏ về một mục trong spec |
+| 1 | `core/01`, `core/02` | Duyệt phạm vi và ranh giới |
+| 2 | `core/03`, `core/04` | Package giả dùng hết mọi chỗ cắm của hợp đồng; thử trên giấy với nhu cầu của tiếng Anh và Toán mà không phải sửa core |
+| 3 | `core/05` đến `core/09` | Duyệt cả bộ spec core |
+| 4 | Chia backlog và viết code core | Core đi hết luồng tới video với package giả, không có dòng nào về môn học |
 
-Toán chỉ dùng để thử hợp đồng, không nằm trong bản đầu.
+### Giai đoạn 2: package tiếng Anh
 
-Trước khi viết đợt 2 cần tra tài liệu chính thức cho ba việc: cách máy chủ tìm package đã cài, cách web nạp giao diện của package khi build, và cách sinh kiểu giữa Python và TypeScript.
+| Đợt | Việc | Xong khi |
+|---|---|---|
+| 5 | Duyệt lại `packages/english/01`, viết `02` đến `04` | Duyệt spec package |
+| 6 | Viết code package | Đạt mục "Xong khi" của `packages/english/01` |
 
-## 6. Cần chủ dự án chốt trước đợt 1
+`packages/english/01` giữ ở dạng nháp. Trong giai đoạn 1 nó chỉ dùng làm danh sách nhu cầu để thử hợp đồng, chưa cần duyệt.
 
-1. **Package được can thiệp sâu tới đâu?** Đề xuất: package có API, việc chạy nền, bảng dữ liệu và trang riêng khi cần, nhưng credit, lần chạy AI và lưu bài luôn qua core.
-2. **Tiếng Anh cho cấp nào, theo sách nào?** Đề xuất: làm một cấp trước, với một cuốn sách thật để thử.
-3. **Slide và lời đọc dùng tiếng nào?** Đề xuất: nội dung bài bằng tiếng Anh, phần giải thích bằng tiếng Việt, giáo viên đổi được.
+**Rủi ro của cách chia này:** core làm xong mà chưa có môn thật nào dùng, nên hợp đồng có thể thiếu. Cách giảm: package giả phải có đủ những thứ khó của tiếng Anh, gồm âm thanh, nhiều giọng trong một câu, bước hiện, việc chạy nền, bảng riêng và trang riêng. Giai đoạn 2 mà phải sửa hợp đồng thì sửa ở core cho mọi môn, không thêm ngoại lệ cho tiếng Anh.
+
+Trước khi viết code phần xuất, mở `docs/thu-nghiem/thu-powerpoint.pptx` bằng PowerPoint thật và trả lời bốn câu trong `docs/thu-nghiem/thu-powerpoint.md`. File này mới kiểm bằng LibreOffice.
+
+## 6. Quyết định của chủ dự án
+
+Đã chốt ngày 02/01/2027:
+- Package được có API, việc chạy nền, bảng dữ liệu và trang riêng; credit, lần chạy AI và lưu bài luôn qua core.
+- Nội dung bài bằng tiếng Anh, giải thích bằng tiếng Việt, giáo viên đổi được.
+- Spec được phản biện qua lại giữa Claude và Gemini Neon trước khi trình duyệt. Biên bản ở `docs/phan-bien/`.
+
+Còn mở:
+
+| Câu hỏi | Chốt trước | Đề xuất |
+|---|---|---|
+| Link video công khai có hạn không? Video có thể chứa tranh và file nghe của sách | Đợt 3 | Có hạn, và giáo viên được nhắc về bản quyền |
+| Tiếng Anh cho cấp nào? | Đợt 5 | Lớp 3, sách *Global Success* tập một |
+| Giữ bảng phí của v1? | Đợt 3 | Giữ tạm; soi ảnh trang và nhận dạng file nghe miễn phí trong hạn mức ngày, quá thì 1 credit |
