@@ -29,9 +29,9 @@ Một câu hỏi để xếp chỗ: **bỏ package này đi thì còn môn nào 
 | Tài khoản, credit, kho file | Cách dạy, loại tiết, tùy chọn cho giáo viên |
 | Đọc tài liệu, OCR, chia mục và trích dẫn | Nhận ra từ vựng, ngữ pháp, hội thoại trong tài liệu |
 | Khung chạy AI, tiến độ, hủy, hoàn tiền | Prompt và bước kiểm tra riêng của môn |
-| Khung slide, khối chung (chữ, ảnh, bảng, câu hỏi, công thức) | Khối từ vựng, mẫu câu, hội thoại, sửa lỗi sai |
+| Khung slide, khối chung (chữ, ảnh, bảng, âm thanh, câu hỏi) | Khối từ vựng, mẫu câu, hội thoại, luyện âm, bài nghe |
 | Khung sửa slide, trình chiếu, PowerPoint, video | Phần vẽ, phần sửa và phần xuất PowerPoint của các khối đó |
-| Khung giọng đọc và giọng tiếng Việt | Giọng tiếng Anh, chia vai hội thoại, phiên âm IPA |
+| Khung giọng đọc và giọng tiếng Việt | Giọng tiếng Anh, chia vai hội thoại |
 
 Cột phải là giả định để viết nháp; phạm vi thật của package được chốt ở file `packages/english/01`.
 
@@ -69,7 +69,7 @@ spec/               core/, packages/english/, decisions/
 | `packages/english/01-pham-vi.md` | Cấp học, loại tiết, ngôn ngữ trên slide và lời đọc |
 | `packages/english/02-noi-dung-va-khoi.md` | Các khối, dữ liệu, cách vẽ, sửa và xuất |
 | `packages/english/03-quy-trinh-va-kiem-tra.md` | Package chen việc gì vào từng bước, kiểm tra lỗi gì |
-| `packages/english/04-am-thanh-va-dich-vu-ngoai.md` | Giọng tiếng Anh, từ điển, phiên âm, chi phí, bản quyền |
+| `packages/english/04-am-thanh-va-dich-vu-ngoai.md` | Giọng tiếng Anh, nhận dạng file nghe, chi phí, bản quyền |
 
 Quyết định khó đổi ghi ở `decisions/`, mỗi quyết định một file ngắn. Backlog chỉ chia sau khi spec được duyệt và để ngoài thư mục `spec/`.
 
@@ -87,8 +87,19 @@ Toán chỉ dùng để thử hợp đồng, không nằm trong bản đầu.
 
 Trước khi viết đợt 2 cần tra tài liệu chính thức cho ba việc: cách máy chủ tìm package đã cài, cách web nạp giao diện của package khi build, và cách sinh kiểu giữa Python và TypeScript.
 
-## 6. Cần chủ dự án chốt trước đợt 1
+Trước khi viết `core/04`, mở thử bằng PowerPoint thật một file có chữ sửa được, âm thanh và bước hiện. Bản mẫu cũ đã xuất được loại file này nhưng mới kiểm bằng LibreOffice.
 
-1. **Package được can thiệp sâu tới đâu?** Đề xuất: package có API, việc chạy nền, bảng dữ liệu và trang riêng khi cần, nhưng credit, lần chạy AI và lưu bài luôn qua core.
-2. **Tiếng Anh cho cấp nào, theo sách nào?** Đề xuất: làm một cấp trước, với một cuốn sách thật để thử.
-3. **Slide và lời đọc dùng tiếng nào?** Đề xuất: nội dung bài bằng tiếng Anh, phần giải thích bằng tiếng Việt, giáo viên đổi được.
+## 6. Quyết định của chủ dự án
+
+Đã chốt ngày 02/01/2027:
+- Package được có API, việc chạy nền, bảng dữ liệu và trang riêng; credit, lần chạy AI và lưu bài luôn qua core.
+- Nội dung bài bằng tiếng Anh, giải thích bằng tiếng Việt, giáo viên đổi được.
+- Spec được phản biện qua lại giữa Claude và Gemini Neon trước khi trình duyệt. Biên bản ở `docs/phan-bien/`.
+
+Cần chốt trước đợt 2:
+
+| Câu hỏi | Đề xuất |
+|---|---|
+| Bản đầu làm tiếng Anh cho cấp nào? | Lớp 3, sách *Global Success* tập một |
+| Video có tranh và file nghe của sách được gửi bằng link công khai không? | Được, nhưng link có hạn và giáo viên được nhắc về bản quyền |
+| Giữ bảng phí của v1? | Giữ tạm; soi ảnh trang và nhận dạng file nghe miễn phí trong hạn mức ngày, quá thì 1 credit |
