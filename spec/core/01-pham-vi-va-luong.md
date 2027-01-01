@@ -107,8 +107,10 @@ Mức phí dưới đây lấy từ v1, chờ chủ dự án xác nhận. Cần 
 - Đưa bản sửa trong PowerPoint trở lại web.
 - Chuyển dữ liệu từ v1.
 
-## 7. Xong bản đầu khi
-1. Một giáo viên đi hết luồng từ tải tài liệu tới video trên máy chủ thật với package tiếng Anh, không cần người của nhóm can thiệp.
-2. Core build và qua hết test khi không có package môn nào, chỉ có package giả.
+## 7. Xong giai đoạn 1 khi
+1. Core build và qua hết test khi không có package môn nào, chỉ có package giả.
+2. Với package giả, một người đi hết luồng từ tải tài liệu tới video trên máy chủ thật.
 3. Một lần chạy lỗi ở bất kỳ bước nào không làm mất nội dung và hoàn đúng credit.
-4. Các điều kiện ở `packages/english/01-pham-vi.md` đều đạt.
+4. Package giả dùng hết mọi chỗ cắm của hợp đồng, kể cả âm thanh, nhiều giọng, bước hiện, việc chạy nền, bảng riêng và trang riêng.
+
+Giai đoạn 2 xong khi đạt các điều kiện ở `packages/english/01-pham-vi.md`.

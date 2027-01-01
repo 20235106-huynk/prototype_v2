@@ -1,6 +1,6 @@
 # Tiếng Anh 01. Phạm vi
 
-Trạng thái: bản nháp, chưa duyệt. Mục 1 là giả định, chờ chủ dự án xác nhận.
+Trạng thái: bản nháp cho giai đoạn 2, chưa cần duyệt. Trong giai đoạn 1 chỉ dùng làm danh sách nhu cầu để thử hợp đồng của core. Mục 1 là giả định.
 
 ## 1. Bản đầu làm cho ai
 - **Cấp:** lớp 3, tiết 35 phút.
