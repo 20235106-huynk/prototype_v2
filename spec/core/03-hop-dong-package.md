@@ -27,7 +27,7 @@ Chỉ `deploy/` biết có những package nào. Thêm một môn là thêm thư
 
 **Máy chủ.** Package khai báo entry point trong nhóm `lecture_core.packages`. Lúc khởi động core đọc nhóm này, nạp từng package riêng rẽ; một package hỏng không kéo theo package khác.
 
-**Web.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`.
+**Web.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`. Nó chỉ được đọc trong component chạy ở trình duyệt.
 
 Lúc khởi động core so danh sách của hai bên. Mã hoặc phiên bản lệch nhau thì tắt package đó và báo lý do.
 
@@ -127,7 +127,7 @@ Luật để đo được:
 3. Phần muốn chụp thành ảnh phải bọc bằng `Raster`. Thứ nằm ngoài các thành phần trên không có trong file PowerPoint, và bộ test báo lỗi.
 4. Chỉ dùng bộ phông của core.
 
-Đã thử với ba slide, kết quả ở `docs/thu-nghiem/thu-powerpoint.md`: hai bản gần như trùng khi mở bằng LibreOffice. Còn phải mở bằng PowerPoint thật. Không đạt thì mỗi khối có thêm hàm `export` mô tả bằng cùng các thành phần đó.
+Đã thử với năm slide, kết quả ở `docs/thu-nghiem/thu-powerpoint.md`: hai bản gần như trùng khi mở bằng LibreOffice. Còn phải mở bằng PowerPoint thật. Không đạt thì mỗi khối có thêm hàm `export` mô tả bằng cùng các thành phần đó.
 
 ## 6. Giọng đọc
 

@@ -53,11 +53,12 @@ async def main():
                 elif e['k']=='shape':
                     sh=s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,E(e['x']),E(e['y']),E(e['w']),E(e['h'])); sh.adjustments[0]=min(.5,e['rad']/min(e['w'],e['h'])); sh.fill.solid(); sh.fill.fore_color.rgb=rgb(e['bg']); sh.line.color.rgb=rgb(e['bc']); sh.line.width=E(e['bw']); sh.shadow.inherit=False
                 elif e['k']=='text':
-                    one=len(e['L'])==1; sh=s.shapes.add_textbox(E(e['x']),E(e['y']),E(e['w']*1.05+12 if one else e['w']),E(e['h']))  # một dòng thì nới ô, nhiều dòng thì giữ đúng bề rộng đo; f=sh.text_frame; f.margin_left=f.margin_right=f.margin_top=f.margin_bottom=0; f.word_wrap=not one; f.vertical_anchor=MSO_ANCHOR.MIDDLE
+                    # Một dòng thì nới ô để không bị ngắt giữa từ; nhiều dòng thì giữ đúng bề rộng đo
+                    one=len(e['L'])==1; sh=s.shapes.add_textbox(E(e['x']),E(e['y']),E(e['w']*1.05+12 if one else e['w']),E(e['h'])); f=sh.text_frame; f.margin_left=f.margin_right=f.margin_top=f.margin_bottom=0; f.word_wrap=not one; f.vertical_anchor=MSO_ANCHOR.MIDDLE
                     
                     for math,part in itertools.groupby(e['text'],lambda ch:ord(ch) not in HAVE):
                         r=f.paragraphs[0].add_run(); r.text=''.join(part); r.font.size=Pt(e['fs']/2); r.font.bold=e['b']; r.font.name='Cambria Math' if math else 'Arial'; r.font.color.rgb=rgb(e['color'])
-                    if e['lh']: f.paragraphs[0].line_spacing=Pt(e['lh']/2)
+                    if e['lh'] and not one: f.paragraphs[0].line_spacing=Pt(e['lh']/2)
                 elif e['k']=='raster':
                     png=await pg.locator(f'[data-i="{e["i"]}"]').screenshot(); sh=s.shapes.add_picture(io.BytesIO(png),E(e['x']),E(e['y']),E(e['w']),E(e['h'])); tag='pic'
                 elif e['k']=='sound':

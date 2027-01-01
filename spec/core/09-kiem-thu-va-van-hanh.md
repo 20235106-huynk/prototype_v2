@@ -99,6 +99,8 @@ Với người dùng thật, giáo viên không thể chờ ai đó bật máy. 
 
 ## 9. Trước khi viết code
 
+Đã chạy ngày 02/01/2027, kết quả ở `docs/thu-nghiem/README.md`. Còn hai việc phải làm bằng thiết bị thật: mở file PowerPoint bằng PowerPoint, và mở video trên iPhone.
+
 | Việc thử | Đạt khi |
 |---|---|
 | PowerPoint thật | Như `03`, mục 11, thêm phông Arial thay Arimo và ký hiệu toán |

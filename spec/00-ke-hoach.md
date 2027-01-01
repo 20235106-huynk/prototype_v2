@@ -97,7 +97,7 @@ Chủ dự án chốt ngày 02/01/2027: làm core trước, package tiếng Anh 
 
 **Rủi ro của cách chia này:** core làm xong mà chưa có môn thật nào dùng, nên hợp đồng có thể thiếu. Cách giảm: package giả phải có đủ những thứ khó của tiếng Anh, gồm âm thanh, nhiều giọng trong một câu, bước hiện, việc chạy nền, bảng riêng và trang riêng. Giai đoạn 2 mà phải sửa hợp đồng thì sửa ở core cho mọi môn, không thêm ngoại lệ cho tiếng Anh.
 
-Trước khi viết code phần xuất, mở `docs/thu-nghiem/thu-powerpoint.pptx` bằng PowerPoint thật và trả lời bốn câu trong `docs/thu-nghiem/thu-powerpoint.md`. File này mới kiểm bằng LibreOffice.
+Trước khi viết code phần xuất, mở `docs/thu-nghiem/thu-powerpoint.pptx` bằng PowerPoint thật và trả lời năm câu trong `docs/thu-nghiem/thu-powerpoint.md`. File này mới kiểm bằng LibreOffice.
 
 ## 6. Quyết định của chủ dự án
 
@@ -106,11 +106,12 @@ Trước khi viết code phần xuất, mở `docs/thu-nghiem/thu-powerpoint.ppt
 - Nội dung bài bằng tiếng Anh, giải thích bằng tiếng Việt, giáo viên đổi được.
 - Spec được phản biện qua lại giữa Claude và Gemini Neon trước khi trình duyệt. Biên bản ở `docs/phan-bien/`.
 
+- Video bản đầu không có chuyển động, bỏ Remotion.
+- Link video hết hạn sau 90 ngày, gia hạn bằng một nút, kèm lời nhắc về bản quyền.
+- Giữ tạm bảng phí của v1.
+
 Còn mở:
 
 | Câu hỏi | Chốt trước | Đề xuất |
 |---|---|---|
-| Link video công khai có hạn không? Video có thể chứa tranh và file nghe của sách | Viết code link | Hạn 90 ngày, gia hạn bằng một nút, và giáo viên được nhắc về bản quyền |
 | Tiếng Anh cho cấp nào? | Đợt 5 | Lớp 3, sách *Global Success* tập một |
-| Video bản đầu không có chuyển động, đổi lại bỏ được Remotion? | Viết code video | Đồng ý; slide vẫn hiện từng bước |
-| Giữ bảng phí của v1? | Viết code credit | Giữ tạm; soi ảnh trang và nhận dạng file nghe miễn phí trong hạn mức ngày, quá thì 1 credit |

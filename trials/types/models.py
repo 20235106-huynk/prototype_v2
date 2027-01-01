@@ -7,7 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # Máy chủ luôn trả đủ trường, nên trường có giá trị mặc định cũng là bắt buộc ở phía web
+    model_config = ConfigDict(extra="forbid", json_schema_serialization_defaults_required=True)
 
 
 class FileRef(Strict):
