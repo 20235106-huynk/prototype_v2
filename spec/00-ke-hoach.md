@@ -110,6 +110,7 @@ Còn mở:
 
 | Câu hỏi | Chốt trước | Đề xuất |
 |---|---|---|
-| Link video công khai có hạn không? Video có thể chứa tranh và file nghe của sách | Đợt 3 | Có hạn, và giáo viên được nhắc về bản quyền |
+| Link video công khai có hạn không? Video có thể chứa tranh và file nghe của sách | Viết code link | Hạn 90 ngày, gia hạn bằng một nút, và giáo viên được nhắc về bản quyền |
 | Tiếng Anh cho cấp nào? | Đợt 5 | Lớp 3, sách *Global Success* tập một |
-| Giữ bảng phí của v1? | Đợt 3 | Giữ tạm; soi ảnh trang và nhận dạng file nghe miễn phí trong hạn mức ngày, quá thì 1 credit |
+| Video bản đầu không có chuyển động, đổi lại bỏ được Remotion? | Viết code video | Đồng ý; slide vẫn hiện từng bước |
+| Giữ bảng phí của v1? | Viết code credit | Giữ tạm; soi ảnh trang và nhận dạng file nghe miễn phí trong hạn mức ngày, quá thì 1 credit |
