@@ -35,7 +35,8 @@ Trường hợp bắt buộc có test:
 | `e2e` | Trọn luồng |
 
 - Các việc chạy song song. Chỉ sửa tài liệu thì bỏ qua test.
-- Repo riêng tư có hạn mức phút GitHub Actions mỗi tháng, nên `render` và `e2e` không chạy ở mọi lần đẩy code.
+- `render` và `e2e` chạy lâu nên không chạy ở mọi lần đẩy code.
+- Repo công khai: không đưa khóa bí mật, tài liệu có bản quyền hay dữ liệu của giáo viên vào Git.
 - Không build, test nặng hay dựng video trên máy cá nhân. Dùng Actions hoặc Colab.
 - Image build bằng Actions, gắn mã commit.
 
@@ -98,6 +99,8 @@ Với người dùng thật, giáo viên không thể chờ ai đó bật máy. 
 Đây là mục tiêu, chưa đo.
 
 ## 9. Trước khi viết code
+
+Đã chạy ngày 02/01/2027, kết quả ở `docs/thu-nghiem/README.md`. Còn hai việc phải làm bằng thiết bị thật: mở file PowerPoint bằng PowerPoint, và mở video trên iPhone.
 
 | Việc thử | Đạt khi |
 |---|---|

@@ -1,0 +1,56 @@
+name: trials
+on:
+  push:
+    branches: ["spike/**"]
+permissions:
+  contents: read
+concurrency:
+  group: trials-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7
+        with: {node-version: 22}
+      - run: bash trials/types/run.sh
+  locks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: actions/setup-node@v7
+        with: {node-version: 22}
+      - run: npm i -g pnpm@11
+      - run: bash trials/locks/run.sh
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_PASSWORD: trial}
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --no-project --python 3.13 --with asyncpg==0.32.0 trials/queue/trial.py
+        env: {DSN: "postgresql://postgres:trial@localhost:5432/postgres"}
+  video:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: {fps: [10, 30]}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg time
+      - run: uv run --no-project --python 3.13 --with pillow --with numpy trials/video/trial.py out ${{ matrix.fps }}
+      - uses: actions/upload-artifact@v6
+        with: {name: "video-sample-${{ matrix.fps }}", path: out/sample.mp4}

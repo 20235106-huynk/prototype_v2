@@ -63,7 +63,7 @@ Một bản vẽ dùng cho màn hình, video và PowerPoint. Renderer là dịch
 
 Mỗi lúc chỉ làm một số ít slide, việc đến sau xếp hàng; việc đo lúc giáo viên đang chờ được ưu tiên hơn video.
 
-**Phông chữ.** Máy của giáo viên không có phông lạ, PowerPoint sẽ thay phông và chữ lệch khung. Vì vậy slide vẽ bằng **Arimo**, có bề rộng chữ trùng với Arial, và file PowerPoint ghi phông **Arial**. Ký hiệu không có trong Arimo dùng một phông phụ của core; trong PowerPoint các ký hiệu đó ghi phông Cambria Math; thử thấy lệch hoặc thiếu trên macOS thì xuất thành ảnh. Ký hiệu không phông nào có thì bị báo lúc soạn.
+**Phông chữ.** Máy của giáo viên không có phông lạ, PowerPoint sẽ thay phông và chữ lệch khung. Vì vậy slide vẽ bằng **Arimo**, có bề rộng chữ trùng với Arial, và file PowerPoint ghi phông **Arial**. Ký hiệu không có trong Arimo, ví dụ ∈ ⊂ ⇒, dùng phông phụ STIX Two Math; trong PowerPoint các ký hiệu đó ghi phông Cambria Math; thử thấy lệch hoặc thiếu trên macOS thì xuất thành ảnh. Ký hiệu không phông nào có thì bị báo lúc soạn.
 
 Phông phụ và danh sách ký hiệu phải thử trong PowerPoint thật trước khi chốt.
 
@@ -74,7 +74,7 @@ Phông phụ và danh sách ký hiệu phải thử trong PowerPoint thật trư
 3. Ghi chú đứng lớp vào phần ghi chú của slide.
 4. Kiểm tra file trước khi trả: mở lại được, không có hiệu ứng trỏ tới hình không tồn tại, đủ số slide.
 
-- Hộp chữ rộng đúng bằng bản đo, không tự co chữ và không chèn xuống dòng cứng, để giáo viên sửa chữ bình thường. Lúc đo chừa dự phòng 5% bề rộng; chữ vượt mức này bị coi là tràn.
+- Hộp chữ nhiều dòng rộng đúng bằng bản đo. Hộp một dòng nới thêm 5% và tắt tự xuống dòng, không thì chữ bị ngắt giữa từ. Không tự co chữ và không chèn xuống dòng cứng, để giáo viên sửa chữ bình thường. Lúc đo chừa dự phòng 5% bề rộng; chữ vượt mức này bị coi là tràn.
 - Khối không dựng được bước hiện ổn định thì tách thành slide đề và slide đáp án.
 - Ẩn khung chờ hình.
 - Khối thiếu package hoặc hỏng dữ liệu thì ghi bản chữ.
@@ -93,11 +93,11 @@ Trước khi bấm, màn hình hiện giá, số slide sẽ có trong video và 
 |---|---|
 | Giọng và tốc độ | Giọng đầu tiên, 1.0 |
 | Phụ đề | Bật, có nút tắt ở trang xem |
-| Độ phân giải | 1080p, 30 hình/giây |
+| Độ phân giải | 1080p, 10 hình/giây; hình đứng yên giữa hai bước nên trông như 30 mà ghép nhanh hơn |
 
 - Phụ đề là file riêng, không in vào hình, nên học sinh bật tắt được. Video tải về có phụ đề đi kèm trong file.
 - Không dùng Remotion như v1. Hình chỉ đổi khi sang bước mới, nên vẽ lại 30 hình mỗi giây là thừa. Cách mới nhẹ máy hơn và không vướng giấy phép của Remotion, vốn tính phí công ty trên 3 nhân viên.
-- Đổi lại, video bản đầu không có chuyển động: bước mới hiện ra ngay, không trượt hay mờ dần. *(chờ chủ dự án xác nhận)*
+- Đổi lại, video bản đầu không có chuyển động: bước mới hiện ra ngay, không trượt hay mờ dần.
 - Ảnh vẫn do Chromium vẽ từ cùng một bản vẽ, nên không lặp lại lỗi của đường dự phòng ở v1 là trông khác slide.
 - Mỗi lúc dựng một video; video khác xếp hàng và hiện vị trí chờ.
 - Giữ video mới nhất của bài. Bản cũ xóa khi có bản mới thành công.
@@ -106,7 +106,7 @@ Trước khi bấm, màn hình hiện giá, số slide sẽ có trong video và 
 - Trang chỉ có tên bài, video, phụ đề và mục lục. Không có tên giáo viên, ghi chú hay nội dung khác.
 - Mã link ngẫu nhiên, đủ dài để không đoán được. Trang yêu cầu máy tìm kiếm không lập chỉ mục.
 - Làm video mới thì link cũ chiếu video mới.
-- Link hết hạn sau 90 ngày, gia hạn bằng một nút. *(chờ chủ dự án xác nhận)*
+- Link hết hạn sau 90 ngày, gia hạn bằng một nút.
 - Lúc bật link, giáo viên được nhắc: video có thể chứa tranh và âm thanh của sách, chỉ nên gửi cho lớp của mình.
 
 ## 10. Thành phần dùng chung

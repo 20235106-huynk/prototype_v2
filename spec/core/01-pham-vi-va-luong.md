@@ -82,7 +82,7 @@ Các quy tắc này áp dụng cho cả lần chạy do package thêm.
 
 ## 5. Chi phí
 
-Mức phí dưới đây lấy từ v1, chờ chủ dự án xác nhận. Cần đo lại khi chọn xong model.
+Mức phí dưới đây lấy từ v1, chủ dự án chốt dùng tạm ngày 02/01/2027. Đo lại khi chọn xong model.
 
 | Việc | Credit |
 |---|---|
