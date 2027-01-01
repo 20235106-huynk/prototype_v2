@@ -36,6 +36,7 @@ Mỗi phần có mã cố định, tên, loại hoạt động, số phút, mụ
 | Trường | Ý nghĩa |
 |---|---|
 | `id` | Cố định, sắp xếp lại không đổi |
+| `rev` | Số bản của slide, tăng mỗi lần đổi |
 | `section_id` | Thuộc phần nào của dàn ý |
 | `title` | Tiêu đề |
 | `layout` | Bố cục: cách chia vùng trên slide |
@@ -118,7 +119,7 @@ Core tính bằng dấu vết của phần trước, lưu cạnh phần sau. Đ�
 
 ## 9. Lưu
 
-- Dàn ý và bộ slide lưu dạng JSON trong bảng bài, kèm số phiên bản nội dung. Gửi bản cũ thì bị từ chối.
+- Dàn ý và bộ slide lưu dạng JSON trong bảng bài, kèm số phiên bản nội dung. Dàn ý gửi bản cũ thì bị từ chối. Mỗi slide có số bản riêng (`rev`), nên chỉ slide bị sửa hai nơi mới bị từ chối.
 - Máy chủ kiểm tra từng khối bằng `Model` của nó trước khi lưu. Khối sai thì từ chối cả lần lưu và chỉ rõ ô sai. Khối thiếu package hoặc nâng cấp lỗi thì không kiểm tra: máy chủ giữ nguyên bản đã lưu, nên các slide khác vẫn sửa được.
 - Trường do máy chủ giữ (bản chữ, file, dấu vết, bản trước) bị bỏ qua nếu trình duyệt gửi lên.
 - Trước khi AI thay cả bộ slide, bộ cũ được giữ lại một bản.

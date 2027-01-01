@@ -27,7 +27,7 @@ Chỉ `deploy/` biết có những package nào. Thêm một môn là thêm thư
 
 **Máy chủ.** Package khai báo entry point trong nhóm `lecture_core.packages`. Lúc khởi động core đọc nhóm này, nạp từng package riêng rẽ; một package hỏng không kéo theo package khác.
 
-**Web và renderer.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`.
+**Web.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`.
 
 Lúc khởi động core so danh sách của hai bên. Mã hoặc phiên bản lệch nhau thì tắt package đó và báo lý do.
 
@@ -69,7 +69,7 @@ Quy tắc:
 2. Hàm nhận bản chép dữ liệu, không nhận đối tượng của cơ sở dữ liệu.
 3. Hàm kiểm tra chỉ trả danh sách chỗ cần xem, không tự sửa. Mỗi chỗ ghi slide, khối, lời nhắc và mức: chỉ nhắc, hoặc phải duyệt.
 4. `check_slides` luôn nhận đủ các slide của phần, kèm mã các slide vừa đổi.
-5. Kết quả làm thay vẫn qua đủ bước kiểm tra của core: đúng mẫu, có nguồn, vừa slide. Không đạt thì core gọi lại một lần kèm danh sách lỗi; vẫn không đạt thì lần chạy lỗi.
+5. Kết quả làm thay vẫn qua đủ bước kiểm tra của core: đúng mẫu, có nguồn, vừa slide. Không đạt thì core gọi lại một lần kèm danh sách lỗi. Vẫn sai mẫu thì lần chạy lỗi; lỗi khác thì giữ kết quả và đánh dấu cần xem.
 
 ### Công cụ core đưa cho package
 Mỗi hàm nhận một `ctx`:
@@ -103,7 +103,7 @@ Một khối gồm phần máy chủ và phần web, cùng tên `<mã>.<khối>`
 | `example` | Có | Mẫu cho AI |
 | `prepare` | Không | Việc nặng sau khi dữ liệu đổi, ví dụ vẽ hình từ thông số. Chạy nền sau khi AI soạn hoặc giáo viên sửa; trong lúc chờ khối hiện bản cũ |
 
-Kết quả của `prepare` là dữ liệu dẫn xuất: máy chủ giữ riêng theo dấu vết của `data`, không sửa `data`, không tăng phiên bản nội dung của bài. Kết quả về muộn cho dữ liệu đã đổi thì bỏ. Tải PowerPoint và làm video chờ `prepare` xong; nếu nó lỗi thì báo khối nào và dùng bản chữ.
+Kết quả của `prepare` là dữ liệu dẫn xuất: máy chủ giữ riêng theo dấu vết của `data`, không sửa `data`, không tăng phiên bản nội dung của bài. Kết quả về muộn cho dữ liệu đã đổi thì bỏ. Tải PowerPoint và làm video chỉ mở khi `prepare` xong; nếu nó lỗi thì báo khối nào và dùng bản chữ.
 
 Nhờ `FileRef`, core biết khối đang dùng file nào để điền đường dẫn và không dọn nhầm.
 
@@ -116,7 +116,7 @@ Nhờ `FileRef`, core biết khối đang dùng file nào để điền đườn
 ### Vẽ một lần, dùng ba nơi
 `Canvas` vẽ bằng các thành phần của hợp đồng: `Text`, `Picture`, `Shape`, `Line`, `Sound`, `Step`, `Raster`. Cùng một bản vẽ được dùng cho:
 - **Màn hình và trình chiếu:** trình duyệt vẽ trực tiếp.
-- **Video:** renderer vẽ từng khung hình.
+- **Video:** renderer chụp một ảnh cho mỗi bước, rồi ghép theo lời đọc.
 - **PowerPoint:** renderer mở slide bằng Chromium, đo vị trí từng thành phần rồi core ghi thành hộp chữ, hình, đường nối, âm thanh và lần bấm.
 
 Nhờ vậy package không phải viết phần xuất PowerPoint.
