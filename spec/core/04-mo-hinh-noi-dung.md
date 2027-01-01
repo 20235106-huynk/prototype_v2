@@ -23,7 +23,7 @@ Mọi thứ trên slide đều là khối. Slide không có trường riêng cho
 | Trang | Số trang, ảnh trang, chữ, cách đọc (chữ có sẵn hoặc OCR), trang lỗi |
 | Mục | Mã cố định trong tài liệu, tiêu đề, chữ, trang |
 | Hình | Mã, file, trang, tọa độ trên trang |
-| Vùng đọc thêm | Chữ do package đọc từ ảnh trang, kèm trang và tọa độ. Trích dẫn được như một mục |
+| Nguồn thêm | Chữ do package đọc từ ảnh trang (kèm trang, tọa độ) hoặc từ học liệu (kèm mã file, mốc giây). Trích dẫn được như một mục. Ghi rõ giáo viên đã soát chưa |
 
 Một bài có một tài liệu chính và không hoặc nhiều **học liệu bổ sung** (hình, âm thanh). Học liệu ghi rõ ai đưa vào, trạng thái xử lý và kết quả.
 
@@ -42,7 +42,7 @@ Mỗi phần có mã cố định, tên, loại hoạt động, số phút, mụ
 | `blocks` | Danh sách khối, mỗi khối nằm ở một vùng của bố cục |
 | `notes` | Ghi chú đứng lớp |
 | `scene` | Cảnh cho video, trống tới khi viết lời đọc |
-| `trust` | Độ tin cậy, mục 7 |
+| `trust`, `issues` | Độ tin cậy và các chỗ cần xem, mục 7 |
 | `previous` | Bản trước khi AI soạn lại slide |
 | `hidden_in_video` | Ẩn khỏi video |
 
@@ -50,7 +50,7 @@ Bố cục của core: mở đầu, một vùng, hai vùng, hình lớn, tóm t�
 
 ## 5. Khối
 
-Mỗi khối có `id`, `type`, `v` (phiên bản dữ liệu), `zone`, `data`, và `text` do máy chủ tạo lúc lưu.
+Mỗi khối có `id`, `type`, `v` (phiên bản dữ liệu), `zone`, `data`, `text` do máy chủ tạo lúc lưu, và kết quả `prepare` nếu có, cũng do máy chủ giữ.
 
 | Khối của core | Ghi chú |
 |---|---|
@@ -67,30 +67,32 @@ Mỗi khối có `id`, `type`, `v` (phiên bản dữ liệu), `zone`, `data`, v
 
 ## 6. Bước hiện và cảnh
 
-**Bước hiện.** Mỗi khối trả về danh sách bước có mã ổn định và cờ đáp án. Bước của slide là các bước của từng khối nối theo thứ tự khối. Bước đầu tiên luôn là trạng thái khi slide vừa mở. Bước không lưu trong bài; nó được tính lại từ dữ liệu khối.
+**Bước hiện.** Mỗi khối trả về danh sách bước có mã ổn định và cờ đáp án. Mọi khối hiện trạng thái đầu của nó ngay khi slide mở. Mỗi lần bấm chạy một bước tiếp theo, hết các bước của khối trước rồi tới khối sau. Bản đầu không ghép bước của hai khối vào một lần bấm.
+
+Máy chủ tính bước mỗi lần lưu và trả về cho trình duyệt. Mã bước lấy từ `id` của phần tử trong khối, không lấy từ số thứ tự.
 
 **Cảnh** là một dãy, mỗi phần tử gắn với một bước:
 
 | Loại | Nội dung |
 |---|---|
-| `say` | Một câu, gồm một hoặc nhiều đoạn: chữ, ngôn ngữ, người nói, tốc độ |
+| `say` | Một câu, gồm một hoặc nhiều đoạn: chữ hiện ở phụ đề, chữ để đọc nếu khác, ngôn ngữ, người nói, tốc độ |
 | `clip` | Đoạn của một file âm thanh: mã file, từ giây, tới giây, lời nếu có |
 | `pause` | Khoảng lặng, số giây, lý do (ngắt, chờ nói theo, chờ trả lời) |
 
 - Cảnh chỉ dùng cho video và nghe thử. Trình chiếu và PowerPoint chỉ dùng bước hiện.
 - Hình đổi sang bước nào khi phần tử đầu tiên của bước đó bắt đầu.
-- Bước mất đi thì phần tử của nó chuyển về bước liền trước, và cảnh được đánh dấu cần xem.
+- Cảnh lưu kèm danh sách mã bước lúc viết. Bước mất đi thì nhờ danh sách này, phần tử của nó chuyển về bước liền trước, và cảnh được đánh dấu cần xem.
 - Video hiện đáp án thì phải có khoảng lặng trước đó. Thiếu thì core tự thêm khoảng lặng mặc định.
 
-**Người nói** khai ở cấp bài: mã, tên, giọng. Người giảng luôn có sẵn. Package thêm người nói khác, ví dụ nhân vật.
+**Người nói** khai ở cấp bài: mã, tên, giọng. Người giảng luôn có sẵn. Package thêm người nói khác, ví dụ nhân vật, qua `inspect` hoặc `compose_section`.
 
 ## 7. Nguồn và độ tin cậy
 
-Mỗi khối có `claims`: danh sách ý cần kiểm, mỗi ý ghi vị trí trong khối và căn cứ.
+Mỗi khối có `claims`: danh sách ý cần kiểm, mỗi ý ghi `id` phần tử, dấu vết của chữ lúc kiểm và căn cứ.
 
 | Căn cứ | Nghĩa |
 |---|---|
-| `source` | Có trong tài liệu, kèm mã mục hoặc vùng và câu trích |
+| `source` | Có trong tài liệu hoặc nguồn thêm, kèm mã nguồn và câu trích |
 | `ai` | AI tự viết hoặc tự giải, ví dụ đáp án không có trong sách |
 | `teacher` | Giáo viên thêm hoặc đã sửa |
 
@@ -99,7 +101,9 @@ Core đối chiếu câu trích với tài liệu bằng code trước, chỗ kh
 - `needs_review`: có ý không khớp, có ý `ai` chưa duyệt, hoặc bước kiểm tra bị lỗi.
 - `manual`: slide giáo viên tự thêm.
 
-Giáo viên bấm **Tôi đã kiểm tra** để duyệt. Sửa chữ không tự tắt cảnh báo. AI soạn lại thì phải duyệt lại.
+Giáo viên sửa chữ của một ý thì căn cứ của ý đó thành `teacher`, nhưng slide đang `needs_review` vẫn giữ nguyên. Chỉ nút **Tôi đã kiểm tra** mới tắt được. AI soạn lại thì phải duyệt lại.
+
+Chỗ cần xem do package hoặc core báo nằm ở `issues`. Mức "phải duyệt" đưa slide về `needs_review`; mức "chỉ nhắc" thì không. Chỗ cần xem của cả bài được lưu ở bộ slide.
 
 ## 8. Cái gì cũ khi cái trước đổi
 
@@ -115,7 +119,7 @@ Core tính bằng dấu vết của phần trước, lưu cạnh phần sau. Đ�
 ## 9. Lưu
 
 - Dàn ý và bộ slide lưu dạng JSON trong bảng bài, kèm số phiên bản nội dung. Gửi bản cũ thì bị từ chối.
-- Máy chủ kiểm tra từng khối bằng `Model` của nó trước khi lưu. Khối sai thì từ chối cả lần lưu và chỉ rõ ô sai.
+- Máy chủ kiểm tra từng khối bằng `Model` của nó trước khi lưu. Khối sai thì từ chối cả lần lưu và chỉ rõ ô sai. Khối thiếu package hoặc nâng cấp lỗi thì không kiểm tra: máy chủ giữ nguyên bản đã lưu, nên các slide khác vẫn sửa được.
 - Trường do máy chủ giữ (bản chữ, file, dấu vết, bản trước) bị bỏ qua nếu trình duyệt gửi lên.
 - Trước khi AI thay cả bộ slide, bộ cũ được giữ lại một bản.
 

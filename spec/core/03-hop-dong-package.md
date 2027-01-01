@@ -27,7 +27,7 @@ Chỉ `deploy/` biết có những package nào. Thêm một môn là thêm thư
 
 **Máy chủ.** Package khai báo entry point trong nhóm `lecture_core.packages`. Lúc khởi động core đọc nhóm này, nạp từng package riêng rẽ; một package hỏng không kéo theo package khác.
 
-**Web và renderer.** Trình duyệt không tự tìm package được. Bước build đọc danh sách ở `deploy/`, sinh một file import rồi đóng gói cùng core. File này không được commit vào `core/`.
+**Web và renderer.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`.
 
 Lúc khởi động core so danh sách của hai bên. Mã hoặc phiên bản lệch nhau thì tắt package đó và báo lý do.
 
@@ -52,22 +52,24 @@ Bản khai là dữ liệu: loại tiết và tùy chọn do core tự vẽ, pac
 
 Mỗi bước có hai kiểu chen:
 - **Thêm vào:** core vẫn làm bước đó, package góp chữ cho prompt và kiểm tra kết quả.
-- **Làm thay:** package tự làm cả bước, trả kết quả đúng mẫu của core. Không khai báo thì core dùng cách làm chung.
+- **Làm thay:** package tự làm cả bước, trả kết quả đúng mẫu của core. Không khai báo thì core dùng cách làm chung. Chỉ mở cho hai bước soạn và viết cảnh, vì bản mẫu tiếng Anh cũ cho thấy bài tập và hội thoại cần cách soạn riêng.
 
 | Bước | Thêm vào | Làm thay | Package lỗi thì |
 |---|---|---|---|
-| Xem tài liệu | `inspect`: trả phần còn thiếu, dữ liệu rút ra | – | Bỏ qua, cảnh báo |
-| Dàn ý | `outline_brief`, `check_outline` | `make_outline` | Thêm vào: bỏ qua, cảnh báo. Làm thay: lần chạy lỗi, hoàn tiền |
-| Soạn một phần | `compose_brief`, `check_slides` | `compose_section` | Như trên |
+| Xem tài liệu | `inspect`: trả phần còn thiếu, dữ liệu rút ra, người nói của bài | – | Bỏ qua, cảnh báo |
+| Dàn ý | `outline_brief`, `check_outline` | – | Bỏ qua, cảnh báo |
+| Soạn một phần | `compose_brief`, `check_slides` | `compose_section`: trả slide và người nói mới nếu có | Thêm vào: bỏ qua, cảnh báo. Làm thay: lần chạy lỗi, hoàn tiền |
 | Xem lại cả bài | `check_deck` | – | Bỏ qua, cảnh báo |
-| Soạn lại một slide | Dùng lại `compose_brief`, `check_slides` | `rewrite_slide` | Như dàn ý |
-| Lời đọc | `narration_brief`, `check_narration` | `make_scene` | Như dàn ý |
+| Soạn lại một slide | Dùng lại các hàm của bước soạn, kèm mã slide cần làm | Như trên | Như trên |
+| Lời đọc | `narration_brief`, `check_narration` | `make_scene` | Như trên |
+| Trước khi làm video | `check_video`: cảnh báo hiện cạnh nút, trước khi trừ credit | – | Bỏ qua |
 
 Quy tắc:
-1. Các hàm là bất đồng bộ và có giờ hạn. Hết giờ hoặc bị hủy thì core ngắt.
+1. Các hàm là bất đồng bộ, có giờ hạn cho mỗi lần gọi và giờ hạn cho cả lần chạy. Hủy là hủy hợp tác: lần gọi `ctx` kế tiếp ném lỗi dừng, và kết quả về muộn bị bỏ. Việc nặng không có `await` phải chạy qua `ctx.run_blocking`.
 2. Hàm nhận bản chép dữ liệu, không nhận đối tượng của cơ sở dữ liệu.
-3. Hàm kiểm tra chỉ trả danh sách chỗ cần xem, không tự sửa. Mỗi chỗ ghi slide, khối và lời nhắc.
-4. Kết quả làm thay vẫn qua đủ bước kiểm tra của core: đúng mẫu, có nguồn, vừa slide. Không đạt thì core yêu cầu làm lại một lần, rồi báo lỗi.
+3. Hàm kiểm tra chỉ trả danh sách chỗ cần xem, không tự sửa. Mỗi chỗ ghi slide, khối, lời nhắc và mức: chỉ nhắc, hoặc phải duyệt.
+4. `check_slides` luôn nhận đủ các slide của phần, kèm mã các slide vừa đổi.
+5. Kết quả làm thay vẫn qua đủ bước kiểm tra của core: đúng mẫu, có nguồn, vừa slide. Không đạt thì core gọi lại một lần kèm danh sách lỗi; vẫn không đạt thì lần chạy lỗi.
 
 ### Công cụ core đưa cho package
 Mỗi hàm nhận một `ctx`:
@@ -75,12 +77,16 @@ Mỗi hàm nhận một `ctx`:
 | Công cụ | Dùng để |
 |---|---|
 | `ctx.lesson` | Thông tin bài, loại tiết, tùy chọn |
-| `ctx.material` | Mục, trang, ảnh trang, hình; cắt thêm một vùng; đánh dấu một vùng chữ đọc thêm thành nguồn trích dẫn |
+| `ctx.material` | Mục, trang, ảnh trang, hình; cắt thêm một vùng; đăng ký nguồn trích dẫn mới từ ảnh trang hoặc từ học liệu đã xử lý, ví dụ lời của file nghe |
 | `ctx.ai` | Gọi model chữ và model xem ảnh, trả kết quả theo mẫu; core đo chi phí và thử lại |
 | `ctx.files` | Lưu và đọc file của package |
-| `ctx.db` | Phiên làm việc với bảng của package |
+| `ctx.db` | Đọc bảng của package; ghi bằng giao dịch ngắn, không mở giao dịch trong lúc chờ AI |
 | `ctx.progress` | Báo tiến độ; ném lỗi khi lần chạy đã bị hủy |
 | `ctx.settings` | Cấu hình của package |
+
+Hàm của API và của khối cũng nhận `ctx`, gồm `files`, `db`, `settings`, và `material`, `lesson` khi có bài.
+
+Dữ liệu package cần ghi cùng lúc với bài thì trả kèm trong kết quả. Core gọi `save_result` của package trong đúng giao dịch ghi bài; lần chạy lỗi hoặc bị hủy thì không có gì được ghi.
 
 Package gọi dịch vụ ngoài của riêng nó bằng thư viện riêng. Nó phải báo lỗi tạm thời bằng `TemporaryError` để core biết mà thử lại.
 
@@ -90,11 +96,16 @@ Một khối gồm phần máy chủ và phần web, cùng tên `<mã>.<khối>`
 
 | Phần máy chủ | Bắt buộc | Dùng để |
 |---|---|---|
-| `Model` | Có | Kiểu dữ liệu, kiểm tra hợp lệ |
-| `version`, `upgrade` | Có | Chuyển dữ liệu cũ lên bản mới |
+| `Model` | Có | Kiểu dữ liệu, kiểm tra hợp lệ. File khai bằng kiểu `FileRef`, phần tử của danh sách có `id` cố định |
+| `version`, `upgrade` | Có | Nâng dữ liệu và danh sách ý cần kiểm lên đúng một phiên bản; core gọi lần lượt tới bản mới nhất |
 | `text` | Có | Bản chữ: đối chiếu nguồn, viết lời đọc, hiện khi thiếu package |
 | `steps` | Không | Danh sách bước hiện, bước nào là đáp án. Không khai thì khối hiện một lần |
 | `example` | Có | Mẫu cho AI |
+| `prepare` | Không | Việc nặng sau khi dữ liệu đổi, ví dụ vẽ hình từ thông số. Chạy nền sau khi AI soạn hoặc giáo viên sửa; trong lúc chờ khối hiện bản cũ |
+
+Kết quả của `prepare` là dữ liệu dẫn xuất: máy chủ giữ riêng theo dấu vết của `data`, không sửa `data`, không tăng phiên bản nội dung của bài. Kết quả về muộn cho dữ liệu đã đổi thì bỏ. Tải PowerPoint và làm video chờ `prepare` xong; nếu nó lỗi thì báo khối nào và dùng bản chữ.
+
+Nhờ `FileRef`, core biết khối đang dùng file nào để điền đường dẫn và không dọn nhầm.
 
 | Phần web | Bắt buộc | Dùng để |
 |---|---|---|
@@ -103,20 +114,26 @@ Một khối gồm phần máy chủ và phần web, cùng tên `<mã>.<khối>`
 | `create` | Có | Khối mới khi giáo viên bấm Thêm |
 
 ### Vẽ một lần, dùng ba nơi
-`Canvas` vẽ bằng các thành phần của hợp đồng: `Text`, `Picture`, `Shape`, `Line`, `Sound`, `Step`. Cùng một bản vẽ được dùng cho:
+`Canvas` vẽ bằng các thành phần của hợp đồng: `Text`, `Picture`, `Shape`, `Line`, `Sound`, `Step`, `Raster`. Cùng một bản vẽ được dùng cho:
 - **Màn hình và trình chiếu:** trình duyệt vẽ trực tiếp.
 - **Video:** renderer vẽ từng khung hình.
 - **PowerPoint:** renderer mở slide bằng Chromium, đo vị trí từng thành phần rồi core ghi thành hộp chữ, hình, đường nối, âm thanh và lần bấm.
 
-Nhờ vậy package không phải viết phần xuất PowerPoint. Thứ gì vẽ ngoài các thành phần trên thì được chụp thành ảnh trong file PowerPoint.
+Nhờ vậy package không phải viết phần xuất PowerPoint.
 
-Cách đo này chưa thử. Cần làm thử trước khi viết code khối đầu tiên; điều kiện đạt ở mục 11. Không đạt thì mỗi khối có thêm hàm `export` mô tả bằng bộ hình cơ bản.
+Luật để đo được:
+1. `Step` chỉ cho phần tử hiện thêm; không xóa, không dời phần tử của bước trước. Chỗ của bước sau được giữ sẵn từ đầu.
+2. Mỗi chữ nằm trong ô của nó. Đo thấy chữ tràn ô là lỗi, báo ngay lúc soạn.
+3. Phần muốn chụp thành ảnh phải bọc bằng `Raster`. Thứ nằm ngoài các thành phần trên không có trong file PowerPoint, và bộ test báo lỗi.
+4. Chỉ dùng bộ phông của core.
+
+Đã thử với ba slide, kết quả ở `docs/thu-nghiem/thu-powerpoint.md`: hai bản gần như trùng khi mở bằng LibreOffice. Còn phải mở bằng PowerPoint thật. Không đạt thì mỗi khối có thêm hàm `export` mô tả bằng cùng các thành phần đó.
 
 ## 6. Giọng đọc
 
 Package đăng ký một hoặc nhiều nguồn giọng. Mỗi nguồn khai báo: các giọng, ngôn ngữ, giới tính, có chỉnh được tốc độ không.
 
-`speak(đoạn) → âm thanh`, với mỗi đoạn gồm chữ, giọng và tốc độ. Core lo phần còn lại: gom đoạn, lưu theo câu, đưa về cùng tần số và độ to, ghép, làm phụ đề.
+`speak(đoạn) → âm thanh`, với mỗi đoạn gồm chữ để đọc, giọng và tốc độ. Core lo phần còn lại: gom đoạn, lưu theo câu, đưa về cùng tần số và độ to, ghép, làm phụ đề.
 
 Package có thể đưa hàm `split_sentence` để chia một câu thành đoạn theo ngôn ngữ. Không có thì cả câu là một đoạn.
 
@@ -127,7 +144,7 @@ Package có thể đưa hàm `split_sentence` để chia một câu thành đo�
 | `lesson` | Có, trả về đề nghị thay đổi | Theo quy tắc một lần chạy trên mỗi bài |
 | `supply` | Không, chỉ xử lý học liệu | Khóa nút soạn trong lúc chạy |
 
-Tên là `<mã>.<việc>`. Core lo hàng đợi, tiến độ, hủy, trừ và hoàn credit, thu hồi khi treo. Package chỉ viết hàm làm việc.
+Trong lúc AI đang soạn bài thì không chạy thêm việc nào của cùng bài. Tên là `<mã>.<việc>`. Core lo hàng đợi, tiến độ, hủy, trừ và hoàn credit, thu hồi khi treo. Package chỉ viết hàm làm việc.
 
 ## 8. API, trang và chỗ cắm
 
@@ -150,6 +167,7 @@ Mỗi chỗ cắm nhận dữ liệu chỉ đọc và các hàm gửi yêu cầu
 - Bảng nằm trong schema `pkg_<mã>`.
 - Mỗi package có chuỗi migration riêng với bảng phiên bản riêng, chạy sau migration của core.
 - Bảng của package chỉ tham chiếu được hai khóa của core: mã bài và mã tài liệu, qua hàm `lesson_ref()` và `material_ref()`. Xóa bài thì dữ liệu kèm theo bị xóa.
+- File package lưu cho một bài thuộc về bài đó; core dọn khi bài bị xóa.
 - Nhân bản bài thì core gọi `copy_lesson(bài cũ, bài mới)` trong cùng giao dịch.
 - Gỡ package không xóa schema. Xóa dữ liệu là lệnh riêng do quản trị viên chạy.
 
@@ -162,7 +180,7 @@ Mỗi chỗ cắm nhận dữ liệu chỉ đọc và các hàm gửi yêu cầu
 
 ## 11. Kiểm tra
 
-**Package giả** ở `core/testing/sample/` không thuộc môn nào và dùng hết mọi chỗ cắm: loại tiết, tùy chọn, hàm thêm vào và làm thay, khối nhiều bước có âm thanh, giọng thứ hai trong một câu, hai loại việc chạy, API, trang riêng, năm chỗ cắm, bảng riêng.
+**Package giả** ở `core/testing/sample/` không thuộc môn nào. Nó làm mỗi chỗ cắm một lần ở mức nhỏ nhất: một khối nhiều bước có âm thanh, một giọng thứ hai, một việc chạy mỗi loại, một bảng, một trang trống. Nó không cần đẹp hay có nội dung thật, nhưng phải đi được tới video.
 
 **Bộ test hợp đồng** chạy cho mọi package:
 1. Bản khai hợp lệ, tên có đúng tiền tố.
@@ -175,6 +193,6 @@ Mỗi chỗ cắm nhận dữ liệu chỉ đọc và các hàm gửi yêu cầu
 
 | Việc thử | Đạt khi |
 |---|---|
-| Đo slide bằng Chromium rồi ghi PowerPoint | Mở bằng PowerPoint thật không báo lỗi; chữ sửa được, không tràn khung; âm thanh phát được; bấm đúng số bước |
-| Hai file khóa cho core và cho bản triển khai | Cài và build được core khi xóa `packages/` và `deploy/` |
-| Sinh kiểu TypeScript từ model Python | Khối có nhiều kiểu con ra đúng kiểu, không có `any` |
+| Đo slide bằng Chromium rồi ghi PowerPoint (đã thử bằng LibreOffice) | Mở bằng PowerPoint thật không báo lỗi; chữ sửa được, không tràn khung; âm thanh phát được; bấm đúng số bước |
+| Hai file khóa cho core và cho bản triển khai | Cài và build được core khi xóa `packages/` và `deploy/`; thư viện của core cùng phiên bản ở cả hai file khóa |
+| Sinh kiểu TypeScript từ model Python | Khối có nhiều kiểu con ra đúng kiểu. Ở cấp slide, `data` của khối là `unknown` và được thu hẹp tại khối đó |

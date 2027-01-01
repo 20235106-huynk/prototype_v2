@@ -97,7 +97,7 @@ Chủ dự án chốt ngày 02/01/2027: làm core trước, package tiếng Anh 
 
 **Rủi ro của cách chia này:** core làm xong mà chưa có môn thật nào dùng, nên hợp đồng có thể thiếu. Cách giảm: package giả phải có đủ những thứ khó của tiếng Anh, gồm âm thanh, nhiều giọng trong một câu, bước hiện, việc chạy nền, bảng riêng và trang riêng. Giai đoạn 2 mà phải sửa hợp đồng thì sửa ở core cho mọi môn, không thêm ngoại lệ cho tiếng Anh.
 
-Trước khi viết code phần xuất, mở thử bằng PowerPoint thật một file có chữ sửa được, âm thanh và bước hiện. Bản mẫu cũ đã xuất được loại file này nhưng mới kiểm bằng LibreOffice.
+Trước khi viết code phần xuất, mở `docs/thu-nghiem/thu-powerpoint.pptx` bằng PowerPoint thật và trả lời bốn câu trong `docs/thu-nghiem/thu-powerpoint.md`. File này mới kiểm bằng LibreOffice.
 
 ## 6. Quyết định của chủ dự án
 

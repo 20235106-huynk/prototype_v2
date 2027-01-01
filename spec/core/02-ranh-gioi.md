@@ -35,7 +35,7 @@ Hỏi lần lượt, dừng ở câu đầu tiên trả lời "có":
 ## 4. Package được làm gì
 - Thêm đường dẫn API, việc chạy nền, bảng dữ liệu, khối slide, giọng đọc, chỗ hiện trên bốn màn hình và trang riêng.
 - Cài thư viện riêng ở cả máy chủ và web, gọi dịch vụ ngoài bằng khóa cấu hình của mình.
-- Gắn việc trước và sau mỗi bước của core. Thay hẳn một bước chỉ được khi hợp đồng mở bước đó.
+- Gắn việc trước và sau mỗi bước của core. Thay hẳn một bước chỉ được khi hợp đồng mở bước đó; hiện mở hai bước là soạn một phần và viết cảnh.
 
 ## 5. Những việc luôn đi qua core
 
@@ -78,7 +78,7 @@ Mỗi loại khối phải có hàm trả về **bản chữ** của nó. Máy c
 
 ## 9. Xuất khối của package
 
-Package không vẽ thẳng bằng thư viện PowerPoint. Nó mô tả khối bằng bộ hình cơ bản của hợp đồng: hộp chữ, hình, khung, đường nối, âm thanh, bước hiện. Core dịch sang PowerPoint. Phần nào bộ này không tả được thì xuất thành hình, nhưng chữ của bài vẫn phải sửa được.
+Package không dùng thẳng thư viện PowerPoint. Nó vẽ khối một lần bằng các thành phần của hợp đồng: chữ, hình, khung, đường nối, âm thanh, bước hiện. Core dùng bản vẽ đó cho màn hình, video và PowerPoint. Phần nào không tả được bằng các thành phần này thì package đánh dấu để xuất thành ảnh, nhưng chữ của bài vẫn phải sửa được.
 
 ## 10. CI giữ ranh giới
 
