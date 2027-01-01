@@ -1,6 +1,6 @@
 # Backlog core (giai đoạn 1)
 
-Trạng thái: bản nháp, chưa duyệt. Spec là căn cứ; thẻ chỉ nói làm phần nào và xong khi nào.
+Trạng thái: chủ dự án duyệt ngày 02/01/2027. Spec là căn cứ; thẻ chỉ nói làm phần nào và xong khi nào.
 
 ## Cách dùng
 - Một thẻ là một nhánh và một PR. Thẻ to quá khoảng 800 dòng code (không tính test và file sinh ra) thì tách PR.

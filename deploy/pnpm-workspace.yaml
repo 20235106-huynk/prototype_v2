@@ -1,0 +1,7 @@
+packages:
+  - ../core/contract
+  - ../core/web
+  - ../core/renderer
+  - ../packages/*
+allowBuilds:
+  sharp: false
