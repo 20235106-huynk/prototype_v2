@@ -84,7 +84,7 @@ Chủ dự án chốt ngày 02/01/2027: làm core trước, package tiếng Anh 
 | 1 | `core/01`, `core/02` | Duyệt phạm vi và ranh giới |
 | 2 | `core/03`, `core/04` | Package giả dùng hết mọi chỗ cắm của hợp đồng; thử trên giấy với nhu cầu của tiếng Anh và Toán mà không phải sửa core |
 | 3 | `core/05` đến `core/09` | Duyệt cả bộ spec core |
-| 4 | Chia backlog và viết code core | Core đi hết luồng tới video với package giả, không có dòng nào về môn học |
+| 4 | Chia backlog (`docs/backlog/core.md`) và viết code core | Core đi hết luồng tới video với package giả, không có dòng nào về môn học |
 
 ### Giai đoạn 2: package tiếng Anh
 

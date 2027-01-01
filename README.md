@@ -9,4 +9,4 @@ Hệ thống có hai phần:
 
 Bản đầu gồm core và package tiếng Anh, làm core trước.
 
-Dự án đang ở bước viết spec, chưa có code. Bắt đầu từ [kế hoạch viết spec](spec/00-ke-hoach.md).
+Spec core đã xong, code chưa bắt đầu. Đọc [kế hoạch](spec/00-ke-hoach.md) trước, rồi [danh sách thẻ của core](docs/backlog/core.md).
