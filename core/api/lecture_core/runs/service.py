@@ -24,7 +24,7 @@ from lecture_core.runs.models import ACTIVE, Run, RunStatus, Slot
 MAX_OPENS_PER_MINUTE = 20
 MAX_RETRIES = 1
 
-# Kênh NOTIFY. Chỉ mang mã lần chạy; dữ liệu đọc từ bảng.
+# Kênh NOTIFY. Chỉ mang mã bài và mã lần chạy; dữ liệu đọc từ bảng.
 QUEUED_CHANNEL = "run_queued"
 CHANGED_CHANNEL = "run_changed"
 
@@ -56,10 +56,10 @@ TOO_COSTLY = Failure(
 NO_KIND = Failure("package_unavailable", "Môn của bài đang tắt nên việc này không chạy được.")
 
 
-async def notify(db: AsyncSession, run_id: UUID, *channels: str) -> None:
+async def notify(db: AsyncSession, lesson_id: UUID, run_id: UUID, *channels: str) -> None:
     """PostgreSQL chỉ gửi đi khi giao dịch thành công."""
     for channel in channels:
-        await db.execute(select(func.pg_notify(channel, str(run_id))))
+        await db.execute(select(func.pg_notify(channel, f"{lesson_id} {run_id}")))
 
 
 def _invalid_input(fields: list[dict[str, Any]]) -> ApiError:
@@ -154,7 +154,7 @@ async def open_run(
             raise _request_reused() from None
         raise
     await credits.charge_run(db, user_id, run.id, kind.name, cost, day if free else None)
-    await notify(db, run.id, QUEUED_CHANNEL, CHANGED_CHANNEL)
+    await notify(db, run.lesson_id, run.id, QUEUED_CHANNEL, CHANGED_CHANNEL)
     await db.refresh(run)
     return run
 
@@ -190,7 +190,7 @@ async def claim(db: AsyncSession, kinds: Collection[str]) -> Run | None:
         .returning(Run)
     )
     if run:
-        await notify(db, run.id, CHANGED_CHANNEL)
+        await notify(db, run.lesson_id, run.id, CHANGED_CHANNEL)
     return run
 
 
@@ -208,10 +208,11 @@ async def set_progress(
     db: AsyncSession, run_id: UUID, lease: int, percent: int, message: str
 ) -> bool:
     values = {"progress": max(0, min(100, percent)), "message": message}
-    done = update(Run).where(_mine(run_id, lease)).values(**values).returning(Run.id)
-    if await db.scalar(done) is None:
+    done = update(Run).where(_mine(run_id, lease)).values(**values)
+    lesson_id = await db.scalar(done.returning(Run.lesson_id))
+    if lesson_id is None:
         return False
-    await notify(db, run_id, CHANGED_CHANNEL)
+    await notify(db, lesson_id, run_id, CHANGED_CHANNEL)
     return True
 
 
@@ -219,8 +220,8 @@ async def give_back(db: AsyncSession, run_id: UUID, lease: int) -> None:
     """Tắt worker để nâng cấp: việc về hàng đợi, không tính là một lượt thử."""
     back = update(Run).where(_mine(run_id, lease))
     back = back.values(status=RunStatus.QUEUED, heartbeat_at=None)
-    if await db.scalar(back.returning(Run.id)):
-        await notify(db, run_id, QUEUED_CHANNEL, CHANGED_CHANNEL)
+    if lesson_id := await db.scalar(back.returning(Run.lesson_id)):
+        await notify(db, lesson_id, run_id, QUEUED_CHANNEL, CHANGED_CHANNEL)
 
 
 async def _lock(db: AsyncSession, run_id: UUID) -> tuple[Lesson, Run] | None:
@@ -254,7 +255,7 @@ async def _end(
         run.refunded = run.cost
         await credits.refund_run(db, run.user_id, run.id, run.cost)
     await db.flush()
-    await notify(db, run.id, CHANGED_CHANNEL)
+    await notify(db, run.lesson_id, run.id, CHANGED_CHANNEL)
 
 
 async def finish(
@@ -309,7 +310,7 @@ async def fail(
     run.heartbeat_at = None
     run.message = "Gặp lỗi tạm thời, đang chờ thử lại"
     await db.flush()
-    await notify(db, run.id, CHANGED_CHANNEL)
+    await notify(db, run.lesson_id, run.id, CHANGED_CHANNEL)
 
 
 def is_stale(after: timedelta) -> ColumnElement[bool]:

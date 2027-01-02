@@ -2,10 +2,12 @@
   "name": "@core/web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "node scripts/packages.mjs && next dev --port 3010",
     "build": "node scripts/packages.mjs && next build",
     "start": "next start --port 3010",
+    "test": "node --test \"features/**/*.test.ts\"",
     "typecheck": "node scripts/packages.mjs && next typegen && tsc -p ."
   },
   "dependencies": {

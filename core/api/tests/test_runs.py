@@ -412,7 +412,7 @@ async def test_thong_bao_toi_du(sessions: Sessions, clean_db: Settings) -> None:
     dsn = clean_db.database_url.replace("postgresql+psycopg", "postgresql")
     async with await psycopg.AsyncConnection.connect(dsn, autocommit=True) as listener:
         await listener.execute(f"LISTEN {service.CHANGED_CHANNEL}")
-        opened = {str((await open_run(sessions, lesson)).id) for lesson in lessons}
+        opened = {f"{lesson.id} {(await open_run(sessions, lesson)).id}" for lesson in lessons}
         heard = {note.payload async for note in listener.notifies(timeout=5, stop_after=100)}
     assert heard == opened
 

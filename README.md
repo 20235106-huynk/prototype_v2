@@ -27,7 +27,7 @@ make types          # sau khi đổi kiểu dữ liệu ở máy chủ
 make lock           # sau khi đổi thư viện
 ```
 
-Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --name "<tên>"`. Cấp credit: `uv run lecture-core grant-credits <email> 100 --reason "Dùng thử"`. Test máy chủ: `cd core/api && uv run pytest`, dùng cơ sở dữ liệu riêng `lecture_test`.
+Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --name "<tên>"`. Cấp credit: `uv run lecture-core grant-credits <email> 100 --reason "Dùng thử"`. Test máy chủ: `cd core/api && uv run pytest`, dùng cơ sở dữ liệu riêng `lecture_test`. Muốn chạy hai nhóm test cùng lúc thì đặt `TEST_PART` khác nhau cho mỗi nhóm. Trang xem thử các thành phần giao diện: http://localhost:3010/ui.
 
 File tải lên nằm ở `core/api/.data/files`. Muốn dùng kho S3 thì đặt đủ `LECTURE_S3_ENDPOINT`, `LECTURE_S3_BUCKET`, `LECTURE_S3_ACCESS_KEY` và `LECTURE_S3_SECRET_KEY`.
 

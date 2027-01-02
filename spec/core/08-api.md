@@ -58,6 +58,7 @@ Trạng thái: bản nháp, chưa duyệt.
 | `GET /runs/{id}` | Trạng thái |
 | `POST /runs/{id}/cancel` | Dừng; trả số credit đã hoàn |
 | `GET /lessons/{id}/events` | Kênh tiến độ |
+| `GET /lessons/{id}/runs` | Các lần chạy đang hoạt động và `content_version`, giống `snapshot` |
 
 Một đường dẫn cho mọi loại lần chạy, kể cả của package. `input` được kiểm theo mẫu của từng loại.
 
@@ -104,8 +105,10 @@ Dùng SSE. Máy chủ bắt đầu nghe trước rồi mới đọc trạng thá
 | `lesson` | `content_version` mới và phần đã đổi; web tự tải lại phần đó |
 
 - Gửi dòng giữ kết nối mỗi 15 giây.
-- `NOTIFY` chỉ mang mã; dữ liệu đọc từ cơ sở dữ liệu. Vì thế không vướng giới hạn kích thước của `NOTIFY` và không báo sai thứ tự.
-- Không mở được kênh thì web hỏi lại `GET /runs/{id}` mỗi 3 giây.
+- `NOTIFY` chỉ mang mã bài và mã lần chạy; dữ liệu đọc từ cơ sở dữ liệu. Vì thế không vướng giới hạn kích thước của `NOTIFY` và không báo sai thứ tự.
+- Kênh tự đóng sau 30 phút hoặc khi máy chủ mất kết nối nghe; web mở lại và nhận `snapshot` mới.
+- Không mở được kênh thì web hỏi lại `GET /lessons/{id}/runs` mỗi 3 giây. Việc vừa biến khỏi danh sách thì hỏi kết quả ở `GET /runs/{id}`.
+- Máy chủ đứng trước không được nén hay giữ lại kênh này.
 
 ## 5. Lỗi
 

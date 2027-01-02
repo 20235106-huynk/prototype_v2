@@ -32,3 +32,8 @@ export async function callApi<T>(method: string, path: string, body?: unknown): 
     data?.details,
   );
 }
+
+/** Câu hiện cho giáo viên với mọi loại lỗi. */
+export function errorText(reason: unknown): string {
+  return reason instanceof ApiError ? reason.message : "Trang gặp lỗi. Bạn tải lại trang rồi thử lại.";
+}

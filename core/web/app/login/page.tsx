@@ -1,5 +1,6 @@
 "use client";
 
+import { Button, TextField } from "@core/contract/ui";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { ApiError, callApi } from "../../lib/api";
@@ -33,11 +34,16 @@ export default function LoginPage() {
     <main className={styles.page}>
       <form className={styles.card} method="post" onSubmit={submit}>
         <h1>Đăng nhập</h1>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="username" required maxLength={254} />
-        <label htmlFor="password">Mật khẩu</label>
-        <input
-          id="password"
+        <TextField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          maxLength={254}
+        />
+        <TextField
+          label="Mật khẩu"
           name="password"
           type="password"
           autoComplete="current-password"
@@ -47,9 +53,9 @@ export default function LoginPage() {
         <p className={styles.error} role="alert">
           {error}
         </p>
-        <button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy}>
           {busy ? "Đang đăng nhập…" : "Đăng nhập"}
-        </button>
+        </Button>
         <p className={styles.help}>Chưa có tài khoản hoặc quên mật khẩu? Bạn liên hệ quản trị viên.</p>
       </form>
     </main>
