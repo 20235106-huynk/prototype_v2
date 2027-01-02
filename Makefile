@@ -10,7 +10,7 @@ db:  ## Bật PostgreSQL của máy lập trình và đưa lên bản mới nh�
 	cd core/api && uv run lecture-core migrate
 
 dev-api:
-	cd core/api && uv run uvicorn lecture_core.app:create_app --factory --reload --port 8010
+	cd core/api && uv run uvicorn lecture_core.app:create_app --factory --reload --port 8010 --timeout-graceful-shutdown 2
 
 dev-worker:
 	cd core/api && uv run lecture-core worker

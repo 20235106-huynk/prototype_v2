@@ -111,4 +111,4 @@ Trước khi bấm, màn hình hiện giá, số slide sẽ có trong video và 
 
 ## 10. Thành phần dùng chung
 
-Nằm trong hợp đồng để core và package trông như nhau: nút, ô nhập, chọn, thẻ, bảng, hộp thoại, thông báo, tiến độ, chọn file, trình phát âm thanh, nhãn cần xem. Màu, cỡ chữ và khoảng cách lấy từ một file dữ liệu chung.
+Nằm trong hợp đồng để core và package trông như nhau: nút, ô nhập, chọn, thẻ, bảng, hộp thoại, thông báo, tiến độ, chọn file, trình phát âm thanh, nhãn cần xem. Màu, cỡ chữ và khoảng cách lấy từ một file dữ liệu chung. Loại nào chưa có thì làm trong thẻ đầu tiên dùng tới nó.

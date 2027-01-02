@@ -17,9 +17,11 @@ from lecture_core.files.routes import Files, local_router
 from lecture_core.files.routes import router as files_router
 from lecture_core.files.service import storage_off
 from lecture_core.files.storage import LocalStorage, StorageError, create_storage
+from lecture_core.lessons.routes import router as lessons_router
 from lecture_core.origin import OriginCheck
 from lecture_core.packages.registry import Packages, load_packages, read_web_packages
 from lecture_core.packages.routes import router as packages_router
+from lecture_core.runs.channel import RunChannel
 from lecture_core.runs.kinds import RunKinds
 from lecture_core.runs.routes import router as runs_router
 
@@ -49,10 +51,14 @@ def create_app(
 ) -> FastAPI:
     settings = settings or load_settings()
     engine = create_engine(settings.database_url)
+    channel = RunChannel(settings.database_url)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        listening = asyncio.create_task(channel.run())
         yield
+        listening.cancel()
+        await asyncio.gather(listening, return_exceptions=True)
         await engine.dispose()
 
     app = FastAPI(
@@ -68,6 +74,7 @@ def create_app(
     )
     # Các thẻ sau đưa loại việc của core và của package vào đây.
     app.state.run_kinds = run_kinds or RunKinds()
+    app.state.run_channel = channel
     app.state.sessions = create_sessions(engine)
     app.state.storage = create_storage(settings, API_PREFIX)
     app.add_middleware(BodyLimit)
@@ -77,6 +84,7 @@ def create_app(
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
     api.include_router(accounts_router)
+    api.include_router(lessons_router)
     api.include_router(runs_router)
     api.include_router(packages_router)
     if isinstance(app.state.storage, LocalStorage):

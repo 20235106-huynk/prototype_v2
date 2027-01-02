@@ -1,6 +1,7 @@
 """Test chạy với PostgreSQL thật: `docker compose -f compose.dev.yaml up -d --wait`."""
 
 import os
+import re
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 from pathlib import Path
 
@@ -21,8 +22,9 @@ from tests import fake
 
 ORIGIN = "http://localhost:3010"
 PASSWORD = "mat-khau-dung"
-# Chỉ lấy máy chủ từ biến môi trường. Tên cơ sở dữ liệu cố định, vì test xóa sạch mọi bảng.
-TEST_DB = "lecture_test"
+# Chỉ lấy máy chủ từ biến môi trường. Tên cơ sở dữ liệu luôn bắt đầu bằng lecture_test, vì test
+# xóa sạch mọi bảng. Đặt TEST_PART khác nhau để chạy nhiều nhóm test cùng lúc.
+TEST_DB = "lecture_test" + re.sub(r"\W", "", os.environ.get("TEST_PART", ""))
 URL = make_url(os.environ.get("LECTURE_DATABASE_URL") or Settings().database_url).set(
     database=TEST_DB
 )

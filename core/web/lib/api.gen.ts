@@ -93,6 +93,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lesson */
+        get: operations["get_lesson_api_v1_lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{lesson_id}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Costs */
+        get: operations["costs_api_v1_lessons__lesson_id__costs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{lesson_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Events
+         * @description Kênh tiến độ (spec/core/08, mục 4). FastAPI tự gửi dòng giữ kết nối mỗi 15 giây.
+         */
+        get: operations["events_api_v1_lessons__lesson_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lessons/{lesson_id}/runs": {
         parameters: {
             query?: never;
@@ -100,7 +154,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Active Runs
+         * @description Dùng thay kênh tiến độ khi không mở được kênh.
+         */
+        get: operations["active_runs_api_v1_lessons__lesson_id__runs_get"];
         put?: never;
         /** Open Run */
         post: operations["open_run_api_v1_lessons__lesson_id__runs_post"];
@@ -242,6 +300,15 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** Cost */
+        Cost: {
+            /** Cost */
+            cost: number;
+            /** Free Left */
+            free_left: number;
+            /** Kind */
+            kind: string;
+        };
         /** FileView */
         FileView: {
             /**
@@ -271,6 +338,16 @@ export interface components {
             /** Explanation */
             explanation: string;
         };
+        /**
+         * LessonRuns
+         * @description Trạng thái lúc này của một bài: các lần chạy chưa xong và số bản của nội dung.
+         */
+        LessonRuns: {
+            /** Content Version */
+            content_version: number;
+            /** Runs */
+            runs: components["schemas"]["RunView"][];
+        };
         /** LessonType */
         LessonType: {
             /** Activities */
@@ -279,6 +356,23 @@ export interface components {
             id: string;
             /** Name */
             name: string;
+        };
+        /**
+         * LessonView
+         * @description Mới đủ cho khung màn hình. Thẻ B1 thêm phần còn lại.
+         */
+        LessonView: {
+            /** Content Version */
+            content_version: number;
+            /** Has Slides */
+            has_slides: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
         };
         /** LoginInput */
         LoginInput: {
@@ -448,10 +542,13 @@ export interface components {
 export type Activity = components['schemas']['Activity'];
 export type Choice = components['schemas']['Choice'];
 export type ChoiceOption = components['schemas']['ChoiceOption'];
+export type Cost = components['schemas']['Cost'];
 export type FileView = components['schemas']['FileView'];
 export type HttpValidationError = components['schemas']['HTTPValidationError'];
 export type Languages = components['schemas']['Languages'];
+export type LessonRuns = components['schemas']['LessonRuns'];
 export type LessonType = components['schemas']['LessonType'];
+export type LessonView = components['schemas']['LessonView'];
 export type LoginInput = components['schemas']['LoginInput'];
 export type Me = components['schemas']['Me'];
 export type NumberOption = components['schemas']['NumberOption'];
@@ -593,6 +690,130 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    get_lesson_api_v1_lessons__lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    costs_api_v1_lessons__lesson_id__costs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cost"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    events_api_v1_lessons__lesson_id__events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    active_runs_api_v1_lessons__lesson_id__runs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonRuns"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
