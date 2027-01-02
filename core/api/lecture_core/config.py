@@ -108,6 +108,8 @@ class Settings(BaseSettings):
     # Dịch vụ AI theo chuẩn OpenAI. Không đặt khóa thì mọi vai dùng bản giả, không tốn tiền.
     ai_url: str = "https://openrouter.ai/api/v1"
     ai_key: SecretStr | None = Field(default=None, min_length=1)
+    # Khóa tài khoản Vast.ai, nơi thuê máy GPU cho đọc chữ và giọng đọc.
+    vast_key: SecretStr | None = Field(default=None, min_length=1)
     # USD cho một lần chạy. Một bài ở v1 hết khoảng 0,1.
     run_cost_limit: Decimal = Field(default=Decimal(1), gt=0)
     # Nhận JSON, chỉ cần ghi vai và trường muốn đổi, ví dụ {"writer": {"model": "..."}}.
@@ -157,6 +159,11 @@ class Settings(BaseSettings):
             names = ", ".join(f"LECTURE_{name.upper()}" for name in empty)
             raise ValueError(f"kho S3 còn thiếu {names}")
         return self
+
+    @property
+    def fake_gpu(self) -> bool:
+        """Đã dùng model thật thì đọc chữ và giọng đọc cũng phải thật, chưa bật máy là báo lỗi."""
+        return self.ai_key is None and self.vast_key is None
 
     @property
     def secure_cookie(self) -> bool:

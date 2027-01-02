@@ -17,6 +17,7 @@ from lecture_core.files.routes import Files, local_router
 from lecture_core.files.routes import router as files_router
 from lecture_core.files.service import storage_off
 from lecture_core.files.storage import LocalStorage, StorageError, create_storage
+from lecture_core.gpu.watch import GpuWatch
 from lecture_core.lessons.routes import router as lessons_router
 from lecture_core.origin import OriginCheck
 from lecture_core.packages.registry import Packages, load_packages, read_web_packages
@@ -52,13 +53,15 @@ def create_app(
     settings = settings or load_settings()
     engine = create_engine(settings.database_url)
     channel = RunChannel(settings.database_url)
+    gpu_watch = GpuWatch(settings)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        listening = asyncio.create_task(channel.run())
+        tasks = [asyncio.create_task(channel.run()), asyncio.create_task(gpu_watch.run())]
         yield
-        listening.cancel()
-        await asyncio.gather(listening, return_exceptions=True)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
         await engine.dispose()
 
     app = FastAPI(
@@ -75,6 +78,7 @@ def create_app(
     # Các thẻ sau đưa loại việc của core và của package vào đây.
     app.state.run_kinds = run_kinds or RunKinds()
     app.state.run_channel = channel
+    app.state.gpu_watch = gpu_watch
     app.state.sessions = create_sessions(engine)
     app.state.storage = create_storage(settings, API_PREFIX)
     app.add_middleware(BodyLimit)

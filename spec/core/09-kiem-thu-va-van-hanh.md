@@ -64,9 +64,9 @@ Chạy một worker. Mỗi nhóm việc có số chỗ riêng để việc dài 
 ## 4. GPU
 
 - OCR và giọng tiếng Việt chạy trên một máy thuê theo giờ ở Vast.ai, như v1. Bật, tắt bằng lệnh; tự trả máy sau 60 phút không có việc.
-- App hỏi trạng thái máy mỗi phút. Chưa bật thì nút cần tới nó hiện rõ lý do và không trừ credit.
+- App hỏi trạng thái máy mỗi phút. Chưa bật, hoặc không hỏi được, thì nút cần tới nó hiện rõ lý do và không trừ credit. Máy tắt giữa chừng thì việc dừng và hoàn credit.
 - Câu đã có giọng vẫn dùng được khi máy tắt.
-- Dịch vụ GPU nhận một khóa bí mật và chỉ nói chuyện qua HTTPS.
+- Dịch vụ GPU nhận một khóa bí mật và chỉ nói chuyện qua HTTPS. Khóa đó tính từ khóa tài khoản Vast; khóa tài khoản không gửi tới máy thuê.
 
 Với người dùng thật, giáo viên không thể chờ ai đó bật máy. Cách giải quyết (bật theo giờ cố định, tự bật khi có việc, hoặc thuê dịch vụ tính theo lượt) được chốt trước khi mở cho giáo viên ngoài nhóm.
 

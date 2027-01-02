@@ -86,7 +86,7 @@ queued → running → completed
 Trong một giao dịch:
 1. Khóa bài (hoặc tài liệu), kiểm tra quyền.
 2. Đã có lần chạy cùng `request_id`, cùng bài và cùng loại thì trả lại nó và dừng ở đây. Trùng mã mà khác bài hoặc khác loại thì báo lỗi.
-3. Kiểm tra điều kiện và giới hạn ở trên.
+3. Kiểm tra dịch vụ GPU cần tới đang bật, rồi kiểm tra điều kiện và giới hạn ở trên.
 4. Khóa người dùng, đếm lượt miễn phí, tính phí rồi so với phí giáo viên đã thấy. Khác thì trả lỗi `cost_changed`.
 5. Tạo dòng `runs` kèm bản chụp đầu vào, ghi lượt miễn phí hoặc trừ credit.
 

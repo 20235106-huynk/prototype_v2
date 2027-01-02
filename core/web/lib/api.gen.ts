@@ -308,6 +308,8 @@ export interface components {
             free_left: number;
             /** Kind */
             kind: string;
+            /** Unavailable */
+            unavailable: string | null;
         };
         /** FileView */
         FileView: {

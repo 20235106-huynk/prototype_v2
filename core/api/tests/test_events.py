@@ -191,5 +191,6 @@ async def test_khung_bai_va_gia(browser: Browser) -> None:
     assert (lesson["title"], lesson["has_slides"]) == ("Bài thử", False)
     listed = (await browser.client.get(f"{browser.path}/costs")).json()
     costs = {item["kind"]: item for item in listed}
-    assert costs["write"] == {"kind": "write", "cost": 10, "free_left": 0}
-    assert costs["free"] == {"kind": "free", "cost": 1, "free_left": 1}
+    write = {"kind": "write", "cost": 10, "free_left": 0, "unavailable": None}
+    assert costs["write"] == write
+    assert costs["free"] == {"kind": "free", "cost": 1, "free_left": 1, "unavailable": None}

@@ -1,5 +1,5 @@
 # Lệnh trên máy lập trình. Kiểm kiểu, test nặng và build chạy trên GitHub Actions.
-.PHONY: setup db dev-api dev-worker dev-web dev-renderer check types lock
+.PHONY: gpu-up gpu-status gpu-down setup db dev-api dev-worker dev-web dev-renderer check types lock
 
 setup:  ## Cài thư viện của core
 	cd core/api && uv sync --locked
@@ -20,6 +20,9 @@ dev-web:
 
 dev-renderer:
 	cd core && pnpm --filter @core/renderer dev
+
+gpu-up gpu-status gpu-down:  ## Thuê, xem, trả máy GPU. Thuê là bắt đầu tốn tiền
+	cd core/api && uv run lecture-core gpu $(@:gpu-%=%)
 
 check:  ## Kiểm tra nhanh, vài giây
 	cd core/api && uv run ruff check ../.. && uv run ruff format --check ../..
