@@ -129,7 +129,7 @@ Core tính bằng dấu vết của phần trước, lưu cạnh phần sau. Đ�
 
 Kiểu dữ liệu khai bằng Pydantic ở máy chủ. Từ đó sinh JSON Schema rồi sinh kiểu TypeScript, cho cả core và từng package. File sinh ra được commit; CI sinh lại và báo lỗi nếu khác. Không sửa tay file sinh ra. Hai cấu hình cần có ghi ở `docs/thu-nghiem/README.md`.
 
-Màu, cỡ chữ và kích thước vùng nằm trong một file dữ liệu, cả hai phía cùng đọc.
+Màu, cỡ chữ và kích thước vùng nằm trong một file dữ liệu (`lecture_contract/slide.json`), cả hai phía cùng đọc. Bản đầu có một bộ màu sáng; mọi màu chữ đạt tương phản 4,5 trên mọi nền.
 
 ## 11. Giới hạn
 

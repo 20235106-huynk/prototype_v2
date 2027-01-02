@@ -1,8 +1,11 @@
-"""Khối thẻ: một dãy chữ và cặp, đủ nhỏ để thử kiểu dữ liệu có nhiều dạng con."""
+"""Khối thẻ: một dãy chữ và cặp, kèm hình và âm thanh.
+
+Đủ nhỏ để đọc, mà vẫn thử được kiểu dữ liệu nhiều dạng con và mọi thành phần vẽ.
+"""
 
 from typing import Annotated, Literal
 
-from lecture_contract import BlockType, Data, Step
+from lecture_contract import BlockType, Data, FileRef, Step
 from pydantic import Field
 
 
@@ -23,6 +26,8 @@ class Pair(Data):
 class Card(Data):
     items: list[Annotated[Word | Pair, Field(discriminator="kind")]] = Field(max_length=10)
     size: Literal[1, 2, 3] = 1
+    picture: FileRef | None = None
+    sound: FileRef | None = None
 
 
 def card_text(card: Card) -> str:

@@ -13,11 +13,21 @@ export interface components {
             /** Items */
             items: (components["schemas"]["Word"] | components["schemas"]["Pair"])[];
             /**
+             * Picture
+             * @default null
+             */
+            picture: string | null;
+            /**
              * Size
              * @default 1
              * @enum {integer}
              */
             size: 1 | 2 | 3;
+            /**
+             * Sound
+             * @default null
+             */
+            sound: string | null;
         };
         /** Pair */
         Pair: {

@@ -63,7 +63,9 @@ Một bản vẽ dùng cho màn hình, video và PowerPoint. Renderer là dịch
 
 Mỗi lúc chỉ làm một số ít slide, việc đến sau xếp hàng; việc đo lúc giáo viên đang chờ được ưu tiên hơn video.
 
-**Phông chữ.** Máy của giáo viên không có phông lạ, PowerPoint sẽ thay phông và chữ lệch khung. Vì vậy slide vẽ bằng **Arimo**, có bề rộng chữ trùng với Arial, và file PowerPoint ghi phông **Arial**. Ký hiệu không có trong Arimo, ví dụ ∈ ⊂ ⇒, dùng phông phụ STIX Two Math; trong PowerPoint các ký hiệu đó ghi phông Cambria Math; thử thấy lệch hoặc thiếu trên macOS thì xuất thành ảnh. Ký hiệu không phông nào có thì bị báo lúc soạn.
+**Phông chữ.** Máy của giáo viên không có phông lạ, PowerPoint sẽ thay phông và chữ lệch khung. Vì vậy slide vẽ bằng **Arimo**, có bề rộng chữ trùng với Arial, và file PowerPoint ghi phông **Arial**. Ký hiệu không có trong Arimo, ví dụ ∈ ⊂ ⇒, dùng phông phụ STIX Two Math; trong PowerPoint các ký hiệu đó ghi phông Cambria Math; thử thấy lệch hoặc thiếu trên macOS thì xuất thành ảnh. Ký hiệu không phông nào có, kể cả biểu tượng cảm xúc, thì bị báo lúc soạn.
+
+**Cỡ chữ.** Nội dung không vừa vùng thì mọi chữ trong vùng cùng nhỏ lại, tối đa ba nấc và không dưới 28 px. Vẫn không vừa thì báo tràn.
 
 Phông phụ và danh sách ký hiệu phải thử trong PowerPoint thật trước khi chốt.
 

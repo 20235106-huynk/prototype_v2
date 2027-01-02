@@ -3,7 +3,6 @@
 import { Button, Card, Notice, TextField } from "@core/contract/ui";
 import { useState } from "react";
 import { useCostConfirm } from "../../features/cost-confirm/useCostConfirm";
-import { packages } from "../../generated/packages";
 import { RunBar } from "../../features/runs/RunBar";
 import { ApiError } from "../../lib/api";
 import type { RunView } from "../../lib/api.gen";
@@ -79,14 +78,7 @@ export function Samples() {
         stopRun={stopRun}
         onStopped={(run) => setRuns(runs.map((old) => (old.id === run.id ? run : old)))}
       />
-      {packages.flatMap(({ blocks }) =>
-        blocks.map(({ type, label, create, Canvas }) => (
-          <Card key={type}>
-            <h2>{label}</h2>
-            <Canvas data={create()} step={0} />
-          </Card>
-        )),
-      )}
+      <a href="/ui/slide">Thành phần vẽ slide</a>
       {costDialog}
     </main>
   );

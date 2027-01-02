@@ -5,12 +5,12 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import UUID
 
+from lecture_contract.design import ZONES
 from pydantic import BaseModel, Field
 
 from lecture_core.lessons import stale
 from lecture_core.lessons.blocks import BadBlock, Blocks, Problem
 from lecture_core.lessons.content import (
-    LAYOUTS,
     TEACHER,
     Block,
     Id,
@@ -130,7 +130,7 @@ def build_slide(
     built: list[Block] = []
     kept: set[str] = set()
     for index, block in enumerate(sent.blocks):
-        if block.zone not in LAYOUTS[sent.layout]:
+        if block.zone not in ZONES[sent.layout]:
             problems.append({"at": ["blocks", index, "zone"], "type": "unknown_zone"})
         if same := _kept_block(block, old):
             built.append(same)

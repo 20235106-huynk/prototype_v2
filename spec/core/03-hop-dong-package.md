@@ -111,7 +111,7 @@ Nhờ `FileRef`, core biết khối đang dùng file nào để điền đườn
 
 | Phần web | Bắt buộc | Dùng để |
 |---|---|---|
-| `Canvas` | Có | Vẽ khối ở một bước cho trước |
+| `Canvas` | Có | Vẽ khối; phần hiện sau khi bấm bọc trong `Step` kèm mã bước |
 | `Editor` | Không | Ô sửa ở cột phải |
 | `create` | Có | Khối mới khi giáo viên bấm Thêm |
 
@@ -122,6 +122,8 @@ Nhờ `FileRef`, core biết khối đang dùng file nào để điền đườn
 - **PowerPoint:** renderer mở slide bằng Chromium, đo vị trí từng thành phần rồi core ghi thành hộp chữ, hình, đường nối, âm thanh và lần bấm.
 
 Nhờ vậy package không phải viết phần xuất PowerPoint.
+
+Xếp chỗ bằng `div` với flex hay grid. Màu và cỡ chữ chọn theo tên trong bộ của core, nên không có chữ dưới 28 px. `Line` nối hai thành phần theo tên và tự bám theo khi chúng dời chỗ.
 
 Luật để đo được:
 1. `Step` chỉ cho phần tử hiện thêm; không xóa, không dời phần tử của bước trước. Chỗ của bước sau được giữ sẵn từ đầu.

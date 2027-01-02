@@ -19,6 +19,6 @@ export function size(item: Item): number {
 // @ts-expect-error chữ không có `left`
 export const wrongField: Item = { kind: "word", id: "a", text: "x", left: "y" };
 // @ts-expect-error cỡ 4 không có
-export const wrongSize: Card = { items: [], size: 4 };
+export const wrongSize: Card = { items: [], size: 4, picture: null, sound: null };
 // @ts-expect-error máy chủ luôn trả đủ trường, nên `hint` không bỏ được
 export const missingField: Item = { kind: "pair", id: "a", left: "x", right: "y" };

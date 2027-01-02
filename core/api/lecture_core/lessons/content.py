@@ -11,14 +11,7 @@ from pydantic import Field, model_validator
 Id = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,40}$")]
 Title = Annotated[str, Field(max_length=300)]
 
-# Vùng của từng bố cục. Thẻ B2 thêm kích thước.
-LAYOUTS = {
-    "opening": ("main",),
-    "one": ("main",),
-    "two": ("left", "right"),
-    "picture": ("picture", "main"),
-    "summary": ("main",),
-}
+# Kích thước và các vùng nằm trong `lecture_contract/slide.json`.
 Layout = Literal["opening", "one", "two", "picture", "summary"]
 
 # Người giảng luôn có sẵn, không nằm trong `lessons.speakers`.
