@@ -29,4 +29,6 @@ make lock           # sau khi đổi thư viện
 
 Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --name "<tên>"`. Cấp credit: `uv run lecture-core grant-credits <email> 100 --reason "Dùng thử"`. Test máy chủ: `cd core/api && uv run pytest`, dùng cơ sở dữ liệu riêng `lecture_test`.
 
+File tải lên nằm ở `core/api/.data/files`. Muốn dùng kho S3 thì đặt đủ `LECTURE_S3_ENDPOINT`, `LECTURE_S3_BUCKET`, `LECTURE_S3_ACCESS_KEY` và `LECTURE_S3_SECRET_KEY`.
+
 Kiểm kiểu và build web chạy trên GitHub Actions.

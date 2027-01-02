@@ -206,7 +206,7 @@ Mốc B đặt sớm vì rủi ro lớn nhất là các phần không ghép đư
 | **F4** | Bộ bài mẫu với model thật | 06 §9 | C7, D2 | V |
 | **F5** | Nghiệm thu giai đoạn 1 | 01 §7; 09 §8 | tất cả | V |
 
-**F1. Triển khai.** Xong khi: image build trên GitHub Actions; một lệnh để lên máy chủ; nâng cấp giữa lúc có việc đang chạy không mất việc; cấu hình thiếu hoặc còn giá trị mẫu thì không khởi động; `api` lấy đúng địa chỉ mạng của người dùng sau Caddy, nếu không giới hạn đăng nhập sẽ tính cả trường là một địa chỉ của Caddy; image `api` kèm `generated/packages.json` của đúng bản web.
+**F1. Triển khai.** Xong khi: image build trên GitHub Actions; một lệnh để lên máy chủ; nâng cấp giữa lúc có việc đang chạy không mất việc; cấu hình thiếu hoặc còn giá trị mẫu thì không khởi động; `api` lấy đúng địa chỉ mạng của người dùng sau Caddy, nếu không giới hạn đăng nhập sẽ tính cả trường là một địa chỉ của Caddy; image `api` kèm `generated/packages.json` của đúng bản web; bucket của kho file là riêng tư, và trình duyệt tới được địa chỉ `LECTURE_S3_ENDPOINT`, vì đường dẫn có hạn trỏ thẳng về đó; thử với kho S3 thật.
 
 **F2. Quản trị.** Xong khi: tạo tài khoản, cấp credit, xem lần chạy lỗi và trạng thái package, GPU; sổ lệch thì báo; người thường không vào được; khóa tài khoản làm mất mọi phiên; lệnh xóa hẳn tài khoản giữ sổ credit không còn tên. Giáo viên xem được lịch sử credit.
 

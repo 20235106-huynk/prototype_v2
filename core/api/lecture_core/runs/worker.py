@@ -3,7 +3,7 @@
 import asyncio
 import logging
 import traceback
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Sequence
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import timedelta
@@ -39,6 +39,14 @@ class Timing:
     drain: timedelta = timedelta(seconds=60)
 
 
+@dataclass(frozen=True)
+class Job:
+    """Việc định kỳ của worker."""
+
+    every: timedelta
+    run: Callable[[], Coroutine[Any, Any, object]]
+
+
 def describe(error: BaseException) -> str:
     """Loại lỗi và chỗ lỗi. Không ghi lời lỗi, vì trong đó có thể có nội dung bài."""
     return f"{type(error).__name__}\n{''.join(traceback.format_tb(error.__traceback__))}"
@@ -57,11 +65,13 @@ class Worker:
         sessions: async_sessionmaker[AsyncSession],
         kinds: RunKinds,
         timing: Timing | None = None,
+        jobs: Sequence[Job] = (),
     ) -> None:
         self._settings = settings
         self._sessions = sessions
         self._kinds = kinds
         self._timing = timing or Timing()
+        self._jobs = jobs
         self._stopping = False
         self._news = asyncio.Event()
 
@@ -77,6 +87,7 @@ class Worker:
             asyncio.create_task(self._listen()),
             asyncio.create_task(self._repeat(self._timing.reap, self.reap)),
             asyncio.create_task(self._repeat(self._timing.audit, self.audit)),
+            *(asyncio.create_task(self._repeat(job.every, job.run)) for job in self._jobs),
         ]
         try:
             await stop.wait()
@@ -178,7 +189,9 @@ class Worker:
             task.cancel()
             await asyncio.wait({task}, timeout=10)
 
-    async def _repeat(self, every: timedelta, job: Callable[[], Coroutine[Any, Any, None]]) -> None:
+    async def _repeat(
+        self, every: timedelta, job: Callable[[], Coroutine[Any, Any, object]]
+    ) -> None:
         while True:
             try:
                 await job()

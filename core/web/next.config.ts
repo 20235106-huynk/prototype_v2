@@ -9,7 +9,11 @@ const config: NextConfig = {
   turbopack: { root: path.resolve(import.meta.dirname, "../..") },
   // Không để `next dev` tự ghi AGENTS.md vào repo; quy ước của dự án ở CLAUDE.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Mặc định web chỉ chuyển 10 MB đầu. Để dư hơn mức 26 MB của API, cho API là bên từ chối.
+    proxyClientMaxBodySize: "50mb",
+  },
   rewrites: async () => (api ? [{ source: "/api/:path*", destination: `${api}/api/:path*` }] : []),
 };
 

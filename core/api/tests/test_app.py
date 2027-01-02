@@ -60,15 +60,25 @@ def test_cau_hinh_that_phai_dat_du(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LECTURE_ENVIRONMENT", "prod")
     monkeypatch.delenv("LECTURE_DATABASE_URL", raising=False)
     monkeypatch.delenv("LECTURE_WEB_ORIGIN", raising=False)
-    with pytest.raises(SystemExit, match="LECTURE_WEB_ORIGIN, LECTURE_WEB_PACKAGES_FILE"):
+    with pytest.raises(SystemExit) as missing:
         load_settings()
+    for name in ("WEB_ORIGIN", "WEB_PACKAGES_FILE", "S3_BUCKET", "S3_SECRET_KEY"):
+        assert f"LECTURE_{name}" in str(missing.value)
     monkeypatch.setenv("LECTURE_DATABASE_URL", "postgresql://bi-mat")
     monkeypatch.setenv("LECTURE_WEB_ORIGIN", "http://example.com")
     monkeypatch.setenv("LECTURE_WEB_PACKAGES_FILE", "packages.json")
+    for name in ("ENDPOINT", "BUCKET", "ACCESS_KEY", "SECRET_KEY"):
+        monkeypatch.setenv(f"LECTURE_S3_{name}", "bi-mat")
     with pytest.raises(SystemExit) as error:
         load_settings()
     assert "https://" in str(error.value)
     assert "bi-mat" not in str(error.value)
+
+
+def test_kho_s3_phai_khai_du_bon_bien(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LECTURE_S3_BUCKET", "kho")
+    with pytest.raises(SystemExit, match="S3_ENDPOINT, LECTURE_S3_ACCESS_KEY"):
+        load_settings()
 
 
 def test_doi_mot_gia_khong_mat_cac_gia_khac(monkeypatch: pytest.MonkeyPatch) -> None:

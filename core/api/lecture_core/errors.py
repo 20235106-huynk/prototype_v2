@@ -42,6 +42,10 @@ def too_many_requests(message: str, retry_after: int) -> ApiError:
     return ApiError(429, "too_many_requests", message, headers={"Retry-After": str(retry_after)})
 
 
+def file_too_large() -> ApiError:
+    return ApiError(413, "file_too_large", "File quá lớn. Bạn chọn file dưới 25 MB.")
+
+
 async def _api_error(_: Request, error: Exception) -> JSONResponse:
     assert isinstance(error, ApiError)
     return error.response()
@@ -66,6 +70,8 @@ async def _http_error(_: Request, error: Exception) -> JSONResponse:
     assert isinstance(error, HTTPException)
     if error.status_code == 404:
         return not_found().response()
+    if error.status_code == 413:
+        return file_too_large().response()
     reply = ApiError(error.status_code, "bad_request", "Yêu cầu không hợp lệ.")
     reply.headers = dict(error.headers or {})
     return reply.response()
