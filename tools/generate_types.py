@@ -7,11 +7,14 @@ import json
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from lecture_contract import BlockType
 from lecture_core.app import create_app
 from lecture_core.config import Settings
+from lecture_core.lessons.core_blocks import CORE_BLOCKS
 from lecture_core.packages.registry import load_packages
 from pydantic.json_schema import models_json_schema
 
@@ -26,23 +29,31 @@ def package_folder(package_id: str) -> Path:
     raise SystemExit(f"Không thấy thư mục của package {package_id}")
 
 
+def blocks_document(title: str, blocks: Iterable[BlockType[Any]]) -> dict[str, Any]:
+    models = [(block.model, "serialization") for block in blocks]
+    _, schema = models_json_schema(models, ref_template="#/components/schemas/{model}")
+    return {
+        "openapi": "3.1.0",
+        "info": {"title": title, "version": "0"},
+        "paths": {},
+        "components": {"schemas": schema["$defs"]},
+    }
+
+
 def documents() -> dict[Path, dict[str, Any]]:
     """Mỗi file cần sinh và tài liệu OpenAPI mô tả các kiểu trong đó."""
     packages = load_packages()
     if packages.off:
         raise SystemExit("Có package bị tắt, xem lý do ở trên")
     api = create_app(Settings(), packages=packages).openapi()
-    found = {ROOT / "core/web/lib/api.gen.ts": api}
+    found = {
+        ROOT / "core/web/lib/api.gen.ts": api,
+        ROOT / "core/web/lib/blocks.gen.ts": blocks_document("core", CORE_BLOCKS),
+    }
     for package_id, package in packages.on.items():
         if package.blocks:
-            models = [(block.model, "serialization") for block in package.blocks]
-            _, schema = models_json_schema(models, ref_template="#/components/schemas/{model}")
-            found[package_folder(package_id) / "frontend/types.gen.ts"] = {
-                "openapi": "3.1.0",
-                "info": {"title": package_id, "version": "0"},
-                "paths": {},
-                "components": {"schemas": schema["$defs"]},
-            }
+            path = package_folder(package_id) / "frontend/types.gen.ts"
+            found[path] = blocks_document(package_id, package.blocks)
     return found
 
 

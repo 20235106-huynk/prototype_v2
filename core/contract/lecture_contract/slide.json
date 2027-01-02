@@ -1,0 +1,56 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "colors": {
+    "text": "#0F172A",
+    "muted": "#475569",
+    "primary": "#0F4C81",
+    "accent": "#9A3412",
+    "danger": "#B91C1C",
+    "success": "#166534"
+  },
+  "fills": {
+    "page": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "primary_soft": "#E3EEF9",
+    "accent_soft": "#FDEBDD"
+  },
+  "text": { "display": 88, "title": 60, "large": 48, "normal": 40, "small": 32 },
+  "min_text": 28,
+  "line_height": 1.35,
+  "gap": 32,
+  "shrink": [1, 0.9, 0.8, 0.7],
+  "layouts": {
+    "opening": {
+      "fill": "primary_soft",
+      "title": { "x": 160, "y": 240, "w": 1600, "h": 300, "size": "display", "align": "left" },
+      "zones": { "main": { "x": 160, "y": 590, "w": 1600, "h": 370 } }
+    },
+    "one": {
+      "fill": "page",
+      "title": { "x": 80, "y": 50, "w": 1760, "h": 150, "size": "title", "align": "left" },
+      "zones": { "main": { "x": 80, "y": 230, "w": 1760, "h": 790 } }
+    },
+    "two": {
+      "fill": "page",
+      "title": { "x": 80, "y": 50, "w": 1760, "h": 150, "size": "title", "align": "left" },
+      "zones": {
+        "left": { "x": 80, "y": 230, "w": 850, "h": 790 },
+        "right": { "x": 990, "y": 230, "w": 850, "h": 790 }
+      }
+    },
+    "picture": {
+      "fill": "page",
+      "title": { "x": 80, "y": 50, "w": 1760, "h": 150, "size": "title", "align": "left" },
+      "zones": {
+        "picture": { "x": 80, "y": 230, "w": 1080, "h": 790 },
+        "main": { "x": 1220, "y": 230, "w": 620, "h": 790 }
+      }
+    },
+    "summary": {
+      "fill": "primary_soft",
+      "title": { "x": 80, "y": 50, "w": 1760, "h": 150, "size": "title", "align": "left" },
+      "zones": { "main": { "x": 80, "y": 230, "w": 1760, "h": 790 } }
+    }
+  }
+}

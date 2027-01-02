@@ -6,6 +6,8 @@
   "exports": {
     ".": "./ts/index.ts",
     "./ui": "./ts/ui/index.tsx",
+    "./slide": "./ts/slide/index.ts",
+    "./fonts.css": "./ts/slide/fonts.css",
     "./tokens.css": "./ts/ui/tokens.css"
   },
   "scripts": { "typecheck": "tsc -p ." },

@@ -1,0 +1,22 @@
+/* Phông của slide (spec/core/07, mục 6). Arimo rộng đúng bằng Arial của PowerPoint. */
+@font-face {
+  font-family: "Slide Text";
+  src: url("./fonts/Arimo.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Slide Text";
+  src: url("./fonts/Arimo-Italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: block;
+}
+
+/* Cho các ký hiệu Arimo không có, ví dụ ∈ và ⇒. */
+@font-face {
+  font-family: "Slide Math";
+  src: url("./fonts/STIXTwoMath.woff2") format("woff2");
+  font-display: block;
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "@core/contract/fonts.css";
 import "@core/contract/tokens.css";
 import "./globals.css";
 

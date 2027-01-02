@@ -18,6 +18,7 @@ from lecture_contract.manifest import (
     ToggleOption,
 )
 from lecture_contract.package import Package
+from lecture_contract.text import RichText, Run, plain
 
 # Package viết theo phiên bản khác thì bị tắt (spec/core/03, mục 10).
 CONTRACT_VERSION = 1
@@ -37,10 +38,13 @@ __all__ = [
     "Option",
     "Package",
     "Price",
+    "RichText",
+    "Run",
     "RunSpec",
     "RunStopped",
     "Setting",
     "Step",
     "TemporaryError",
     "ToggleOption",
+    "plain",
 ]

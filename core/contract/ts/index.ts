@@ -1,14 +1,19 @@
 /** Hợp đồng: phần công khai duy nhất của core mà giao diện của package được gọi. */
 import type { ComponentType } from "react";
 
-/** Phần web của một khối slide. Cùng tên với phần máy chủ. Thẻ B2 thêm `Editor` và các thành phần vẽ. */
+export type { Fill, Ink, TextSize } from "./slide/design";
+export { Line, Mark, Picture, Raster, Rich, Shape, Sound, Step, Text } from "./slide/draw";
+export type { Place, Run } from "./slide/draw";
+
+/** Phần web của một khối slide. Cùng tên với phần máy chủ. Thẻ C6 thêm `Editor`. */
 export type BlockView<Data> = {
   type: string;
   /** Tên trong menu Thêm. */
   label: string;
   /** Dữ liệu của khối mới khi giáo viên bấm Thêm. */
   create: () => Data;
-  Canvas: ComponentType<{ data: Data; step: number }>;
+  /** Vẽ bằng các thành phần ở dưới. Phần hiện sau khi bấm thì bọc trong `Step`. */
+  Canvas: ComponentType<{ data: Data }>;
 };
 
 /** Khối sau khi đăng ký: core không biết kiểu dữ liệu bên trong. */
