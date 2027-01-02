@@ -60,10 +60,11 @@ def test_cau_hinh_that_phai_dat_du(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LECTURE_ENVIRONMENT", "prod")
     monkeypatch.delenv("LECTURE_DATABASE_URL", raising=False)
     monkeypatch.delenv("LECTURE_WEB_ORIGIN", raising=False)
-    with pytest.raises(SystemExit, match="LECTURE_DATABASE_URL, LECTURE_WEB_ORIGIN"):
+    with pytest.raises(SystemExit, match="LECTURE_WEB_ORIGIN, LECTURE_WEB_PACKAGES_FILE"):
         load_settings()
     monkeypatch.setenv("LECTURE_DATABASE_URL", "postgresql://bi-mat")
     monkeypatch.setenv("LECTURE_WEB_ORIGIN", "http://example.com")
+    monkeypatch.setenv("LECTURE_WEB_PACKAGES_FILE", "packages.json")
     with pytest.raises(SystemExit) as error:
         load_settings()
     assert "https://" in str(error.value)

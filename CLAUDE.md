@@ -7,6 +7,7 @@
 - Package chứa tất cả mọi thứ của một môn: code máy chủ, giao diện, thư viện riêng, dịch vụ gọi ngoài, logic, prompt, dữ liệu, test.
 - Package chỉ gọi core qua hợp đồng công khai. Core và các package khác không import package.
 - `tools/boundary.py` kiểm các luật này; quy ước đặt tên ở `packages/README.md`.
+- Đổi kiểu dữ liệu ở máy chủ thì chạy `make types`. Không sửa tay file `*.gen.ts`.
 - Đổi thư viện thì chạy `make lock`. Không sửa tay `constraint-dependencies` ở `deploy/`.
 - Prototype v1 chỉ để tham khảo. Chép phần nào sang thì phần đó phải hợp ranh giới ở trên.
 

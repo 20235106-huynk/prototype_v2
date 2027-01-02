@@ -31,7 +31,7 @@ Chỉ `deploy/` biết có những package nào. Thêm một môn là thêm thư
 
 **Web.** Trình duyệt không tự tìm package được. Bước build nhận danh sách package qua tham số, sinh một file import rồi đóng gói cùng core. Không có tham số thì danh sách rỗng, nên core build được một mình. File sinh ra không được commit vào `core/`. Nó chỉ được đọc trong component chạy ở trình duyệt.
 
-Lúc khởi động core so danh sách của hai bên. Mã hoặc phiên bản lệch nhau thì tắt package đó và báo lý do.
+Bước build web ghi danh sách mã và phiên bản ra `generated/packages.json`. Lúc khởi động máy chủ đọc file này và so danh sách của hai bên. Mã hoặc phiên bản lệch nhau thì tắt package đó và báo lý do.
 
 ## 3. Bản khai
 

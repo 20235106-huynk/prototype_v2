@@ -32,12 +32,3 @@ export async function callApi<T>(method: string, path: string, body?: unknown): 
     data?.details,
   );
 }
-
-// Thẻ A2 thay kiểu viết tay này bằng kiểu sinh từ OpenAPI.
-export type Me = {
-  id: string;
-  email: string;
-  name: string;
-  role: "teacher" | "admin";
-  credit_balance: number;
-};

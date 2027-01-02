@@ -23,6 +23,7 @@ make dev-worker     # chạy các việc nền
 make dev-web        # http://localhost:3010
 make dev-renderer   # http://localhost:3100/health
 make check          # kiểm tra nhanh trước khi đẩy code
+make types          # sau khi đổi kiểu dữ liệu ở máy chủ
 make lock           # sau khi đổi thư viện
 ```
 

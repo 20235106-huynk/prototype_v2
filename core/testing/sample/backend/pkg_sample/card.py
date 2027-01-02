@@ -1,0 +1,40 @@
+"""Khối thẻ: một dãy chữ và cặp, đủ nhỏ để thử kiểu dữ liệu có nhiều dạng con."""
+
+from typing import Annotated, Literal
+
+from lecture_contract import BlockType, Data
+from pydantic import Field
+
+
+class Word(Data):
+    kind: Literal["word"] = "word"
+    id: str
+    text: str
+
+
+class Pair(Data):
+    kind: Literal["pair"] = "pair"
+    id: str
+    left: str
+    right: str
+    hint: str | None = None
+
+
+class Card(Data):
+    items: list[Annotated[Word | Pair, Field(discriminator="kind")]] = Field(max_length=10)
+    size: Literal[1, 2, 3] = 1
+
+
+def card_text(card: Card) -> str:
+    return "\n".join(
+        item.text if isinstance(item, Word) else f"{item.left}: {item.right}" for item in card.items
+    )
+
+
+CARD = BlockType(
+    name="sample.card",
+    version=1,
+    model=Card,
+    text=card_text,
+    example=Card(items=[Word(id="a", text="Xin chào"), Pair(id="b", left="Một", right="Hai")]),
+)

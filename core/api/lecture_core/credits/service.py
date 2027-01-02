@@ -3,11 +3,11 @@
 from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
+from lecture_contract import Price
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from lecture_core.accounts.models import User
-from lecture_core.config import Price
 from lecture_core.credits.models import CreditEntry, EntryKind, QuotaUse
 from lecture_core.errors import ApiError
 

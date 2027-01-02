@@ -5,8 +5,8 @@ import signal
 from datetime import timedelta
 from typing import Any, Literal
 
-from lecture_contract import TemporaryError
-from lecture_core.config import Price, load_settings
+from lecture_contract import Price, TemporaryError
+from lecture_core.config import load_settings
 from lecture_core.db import create_engine, create_sessions
 from lecture_core.errors import ApiError
 from lecture_core.lessons.models import Lesson
