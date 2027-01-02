@@ -125,3 +125,4 @@ core/web/generated/
 
 # Ảnh slide mẫu khác với bản đã duyệt
 core/renderer/.samples-failed/
+.failed/

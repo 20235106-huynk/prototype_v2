@@ -50,6 +50,18 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  testing/e2e:
+    devDependencies:
+      '@types/node':
+        specifier: ^24
+        version: 24.19.5
+      playwright-core:
+        specifier: 1.66.0
+        version: 1.66.0
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   testing/sample:
     dependencies:
       '@core/contract':

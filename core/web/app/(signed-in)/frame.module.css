@@ -63,6 +63,7 @@
 
 .main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   max-width: 1440px;
   margin: 0 auto;
@@ -72,4 +73,53 @@
 .main h1 {
   margin: 0;
   font-size: var(--text-title);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Liên kết trông như nút chính. */
+.mainLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mainLink:hover {
+  background: var(--primary-strong);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-3);
+}
+
+.list li + li {
+  border-top: 1px solid var(--line-soft);
+}
+
+.list a {
+  flex: 1;
+  font-weight: 600;
 }

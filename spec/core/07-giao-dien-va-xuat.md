@@ -16,6 +16,7 @@ Trạng thái: bản nháp, chưa duyệt. Luồng ở `01`, thành phần vẽ 
 |---|---|
 | `/login` | Đăng nhập |
 | `/` | Bài của tôi: danh sách, tìm, tạo, nhân bản, xóa |
+| `/lessons/new` | Tạo bài: dán chữ hoặc chọn file, nhập thông tin. Thẻ C3 gộp vào màn hình Tài liệu |
 | `/lessons/<id>/material`, `/slides`, `/narration`, `/video` | Bốn màn hình của bài |
 | `/lessons/<id>/present` | Trình chiếu, kèm cửa sổ cho giáo viên |
 | `/account` | Số dư, lịch sử credit, đổi mật khẩu |

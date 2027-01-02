@@ -15,22 +15,57 @@ export function Button({
   return <button type="button" {...rest} className={`${styles.button} ${styles[look]} ${className}`} />;
 }
 
-export function TextField({
+/** Nhãn, ô nhập và lời gợi ý. */
+function Field({
   label,
   hint,
-  ...rest
-}: Omit<ComponentProps<"input">, "id"> & { label: string; hint?: string }) {
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: (ids: { id: string; "aria-describedby"?: string }) => ReactNode;
+}) {
   const id = useId();
   return (
     <div className={styles.field}>
       <label htmlFor={id}>{label}</label>
-      <input {...rest} id={id} aria-describedby={hint && `${id}-hint`} />
+      {children({ id, "aria-describedby": hint && `${id}-hint` })}
       {hint && (
         <span id={`${id}-hint`} className={styles.hint}>
           {hint}
         </span>
       )}
     </div>
+  );
+}
+
+type Labelled<Tag extends "input" | "textarea" | "select"> = Omit<ComponentProps<Tag>, "id"> & {
+  label: string;
+  hint?: string;
+};
+
+export function TextField({ label, hint, ...rest }: Labelled<"input">) {
+  return (
+    <Field label={label} hint={hint}>
+      {(ids) => <input {...rest} {...ids} />}
+    </Field>
+  );
+}
+
+export function TextArea({ label, hint, ...rest }: Labelled<"textarea">) {
+  return (
+    <Field label={label} hint={hint}>
+      {(ids) => <textarea {...rest} {...ids} />}
+    </Field>
+  );
+}
+
+/** `children` là các thẻ `option`. */
+export function SelectField({ label, hint, ...rest }: Labelled<"select">) {
+  return (
+    <Field label={label} hint={hint}>
+      {(ids) => <select {...rest} {...ids} />}
+    </Field>
   );
 }
 

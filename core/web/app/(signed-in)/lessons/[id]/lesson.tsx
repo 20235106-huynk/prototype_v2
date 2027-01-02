@@ -5,11 +5,13 @@ import { createContext, type ReactNode, useContext, useEffect, useRef, useState 
 import { useSession } from "../../../../features/session/session";
 import { hasEnded, watchRuns } from "../../../../features/runs/watch";
 import { callApi, errorText } from "../../../../lib/api";
-import type { LessonRuns, LessonView, RunView } from "../../../../lib/api.gen";
+import type { Cost, LessonRuns, LessonView, RunView } from "../../../../lib/api.gen";
 
 type OpenLesson = {
   lesson: LessonView;
   runs: RunView[];
+  /** Giá của từng loại việc. Rỗng khi chưa tải xong. */
+  costs: Partial<Record<string, Cost>>;
   /** Hiện ngay lần chạy vừa mở hoặc vừa dừng. */
   addRun: (run: RunView) => void;
   /** Không liên lạc được với máy chủ; trang vẫn tự thử lại. */
@@ -36,6 +38,7 @@ export function LessonProvider({
   const { refresh } = useSession();
   const [lesson, setLesson] = useState<LessonView | null>(null);
   const [runs, setRuns] = useState<RunView[]>([]);
+  const [costs, setCosts] = useState<OpenLesson["costs"]>({});
   const [error, setError] = useState("");
   const [offline, setOffline] = useState("");
   const watching = useRef<ReturnType<typeof watchRuns> | null>(null);
@@ -70,14 +73,23 @@ export function LessonProvider({
     };
   }, [id]);
 
-  // Mở việc thì bị trừ, kết thúc thì có thể được hoàn.
+  // Mở việc thì bị trừ, kết thúc thì có thể được hoàn. Lượt miễn phí còn lại cũng đổi theo.
   const credits = runs.map((run) => `${run.id}${hasEnded(run)}`).join();
   useEffect(() => {
     if (credits) refresh();
-  }, [credits, refresh]);
+    let current = true;
+    callApi<Cost[]>("GET", `/lessons/${encodeURIComponent(id)}/costs`).then(
+      (found) => current && setCosts(Object.fromEntries(found.map((cost) => [cost.kind, cost]))),
+      // Kênh tiến độ đã báo khi mất liên lạc; chưa có giá thì nút vẫn khóa.
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [id, credits, refresh]);
 
   if (error && !lesson) return failed(error);
   if (!lesson) return null;
   const addRun = (run: RunView) => watching.current?.add(run);
-  return <LessonContext value={{ lesson, runs, addRun, offline }}>{children}</LessonContext>;
+  return <LessonContext value={{ lesson, runs, costs, addRun, offline }}>{children}</LessonContext>;
 }

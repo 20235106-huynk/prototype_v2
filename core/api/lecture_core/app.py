@@ -10,6 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from lecture_core.accounts.routes import router as accounts_router
 from lecture_core.body_limit import BodyLimit
+from lecture_core.compose.kinds import create_kinds
 from lecture_core.config import API_PREFIX, Settings, load_settings
 from lecture_core.db import Db, create_engine, create_sessions
 from lecture_core.errors import ApiError, add_error_handlers
@@ -19,8 +20,8 @@ from lecture_core.files.service import storage_off
 from lecture_core.files.storage import LocalStorage, StorageError, create_storage
 from lecture_core.gpu.watch import GpuWatch
 from lecture_core.lessons.blocks import Blocks
-from lecture_core.lessons.core_blocks import CORE_BLOCKS
 from lecture_core.lessons.routes import router as lessons_router
+from lecture_core.materials.routes import router as materials_router
 from lecture_core.origin import OriginCheck
 from lecture_core.packages.registry import Packages, load_packages, read_web_packages
 from lecture_core.packages.routes import router as packages_router
@@ -77,14 +78,8 @@ def create_app(
     app.state.packages = packages or load_packages(
         web=read_web_packages(settings.web_packages_file)
     )
-    app.state.blocks = Blocks(
-        [
-            *CORE_BLOCKS,
-            *(block for package in app.state.packages.on.values() for block in package.blocks),
-        ]
-    )
-    # Các thẻ sau đưa loại việc của core và của package vào đây.
-    app.state.run_kinds = run_kinds or RunKinds()
+    app.state.blocks = Blocks.of(app.state.packages)
+    app.state.run_kinds = run_kinds or create_kinds(settings, app.state.packages, app.state.blocks)
     app.state.run_channel = channel
     app.state.gpu_watch = gpu_watch
     app.state.sessions = create_sessions(engine)
@@ -96,6 +91,7 @@ def create_app(
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
     api.include_router(accounts_router)
+    api.include_router(materials_router)
     api.include_router(lessons_router)
     api.include_router(runs_router)
     api.include_router(packages_router)

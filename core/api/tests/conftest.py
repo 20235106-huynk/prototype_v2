@@ -42,14 +42,19 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
-@pytest.fixture(scope="session")
-def settings() -> Iterator[Settings]:
+def recreate_db() -> None:
+    """Xóa rồi tạo lại cơ sở dữ liệu test, và trỏ cấu hình vào đó."""
     with connect("postgres") as db:
         db.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
         db.execute(f"CREATE DATABASE {TEST_DB}")
         # Không đợi ghi xuống đĩa cho nhanh; khóa và giao dịch vẫn như thật.
         db.execute(f"ALTER DATABASE {TEST_DB} SET synchronous_commit = off")
     os.environ["LECTURE_DATABASE_URL"] = URL.render_as_string(hide_password=False)
+
+
+@pytest.fixture(scope="session")
+def settings() -> Iterator[Settings]:
+    recreate_db()
     # Test không bao giờ được gọi model thật hay thuê máy thật.
     for key in ("LECTURE_AI_KEY", "LECTURE_VAST_KEY"):
         os.environ.pop(key, None)

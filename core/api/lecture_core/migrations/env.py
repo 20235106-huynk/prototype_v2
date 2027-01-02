@@ -10,6 +10,7 @@ from lecture_core.credits import models as _credits  # noqa: F401
 from lecture_core.db import Base
 from lecture_core.files import models as _files  # noqa: F401
 from lecture_core.lessons import models as _lessons  # noqa: F401
+from lecture_core.materials import models as _materials  # noqa: F401
 from lecture_core.runs import models as _runs  # noqa: F401
 
 engine = create_engine(load_settings().database_url)

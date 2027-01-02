@@ -31,6 +31,8 @@ Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --na
 
 Renderer dùng Chromium của Playwright, tải một lần: `cd core/renderer && pnpm exec playwright-core install --only-shell chromium`. Ảnh slide mẫu đã duyệt nằm ở `core/renderer/samples`. Đổi cách vẽ thì bật `make dev-web`, chạy `pnpm samples --update` trong `core/renderer`, xem ảnh mới rồi commit.
 
+Bài thử trọn luồng bằng trình duyệt: bật `make db` và `make dev-web` (không bật API, bài thử tự bật bản riêng ở cổng 8010), rồi chạy `pnpm --filter @core/e2e e2e` trong `core`.
+
 File tải lên nằm ở `core/api/.data/files`. Muốn dùng kho S3 thì đặt đủ `LECTURE_S3_ENDPOINT`, `LECTURE_S3_BUCKET`, `LECTURE_S3_ACCESS_KEY` và `LECTURE_S3_SECRET_KEY`.
 
 Chưa đặt `LECTURE_AI_KEY` thì mọi lời gọi AI dùng bản giả, không tốn tiền. Đặt khóa là gọi model thật.

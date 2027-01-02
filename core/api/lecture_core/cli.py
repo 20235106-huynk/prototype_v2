@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from lecture_core.accounts import passwords, service
 from lecture_core.accounts.models import Role, User
+from lecture_core.compose.kinds import create_kinds
 from lecture_core.config import API_PREFIX, load_settings
 from lecture_core.credits.models import EntryKind
 from lecture_core.credits.service import change_balance
@@ -26,8 +27,8 @@ from lecture_core.files.service import sweep
 from lecture_core.files.storage import create_storage
 from lecture_core.gpu import commands as gpu_commands
 from lecture_core.gpu.machine import IMAGE_TAG
+from lecture_core.lessons.blocks import Blocks
 from lecture_core.packages.registry import load_packages, read_web_packages
-from lecture_core.runs.kinds import RunKinds
 from lecture_core.runs.worker import Job, Worker
 
 
@@ -74,11 +75,12 @@ async def run_worker() -> None:
     for name in (signal.SIGTERM, signal.SIGINT):
         asyncio.get_running_loop().add_signal_handler(name, stop.set)
     try:
-        # Các thẻ sau đưa loại việc của core và của package vào đây.
+        packages = load_packages(web=read_web_packages(settings.web_packages_file))
+        kinds = create_kinds(settings, packages, Blocks.of(packages))
         sessions = create_sessions(engine)
         storage = create_storage(settings, API_PREFIX)
         jobs = [Job(timedelta(hours=1), lambda: sweep(sessions, storage))]
-        await Worker(settings, sessions, RunKinds(), jobs=jobs).run(stop)
+        await Worker(settings, sessions, kinds, jobs=jobs).run(stop)
     finally:
         await engine.dispose()
 
