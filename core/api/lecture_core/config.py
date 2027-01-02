@@ -1,9 +1,27 @@
 """Cấu hình của core, đọc từ biến môi trường `LECTURE_...`. Khai ở đây, không đọc chỗ khác."""
 
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Price(BaseModel, frozen=True):
+    cost: int = Field(ge=0)
+    # Số lượt mỗi ngày không mất credit.
+    free_per_day: int = Field(default=0, ge=0)
+
+
+# Mức phí ở spec/core/01, mục 5. Số lượt miễn phí lấy từ v1.
+PRICES = {
+    "outline": Price(cost=1, free_per_day=15),
+    "slides": Price(cost=10),
+    "rewrite_slide": Price(cost=1),
+    "image": Price(cost=2),
+    "narration": Price(cost=1, free_per_day=10),
+    "preview_voice": Price(cost=1, free_per_day=30),
+}
+WORKER_SLOTS = {"compose": 3, "read": 3, "video": 1}
 
 
 class Settings(BaseSettings):
@@ -16,6 +34,21 @@ class Settings(BaseSettings):
     # Địa chỉ giáo viên gõ trên trình duyệt, không có dấu / ở cuối.
     web_origin: str = "http://localhost:3010"
     session_days: int = 30
+    # Hai bảng dưới nhận JSON và chỉ cần ghi dòng muốn đổi, ví dụ {"slides": {"cost": 8}}.
+    prices: dict[str, Price] = PRICES
+    worker_slots: dict[Literal["compose", "read", "video"], Annotated[int, Field(ge=1)]] = Field(
+        default=WORKER_SLOTS, validate_default=True
+    )
+
+    @field_validator("prices")
+    @classmethod
+    def _keep_other_prices(cls, value: dict[str, Price]) -> dict[str, Price]:
+        return PRICES | value
+
+    @field_validator("worker_slots", mode="before")
+    @classmethod
+    def _keep_other_slots(cls, value: dict[str, int]) -> dict[str, int]:
+        return WORKER_SLOTS | value
 
     @model_validator(mode="after")
     def _real_values_in_prod(self) -> Self:

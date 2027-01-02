@@ -1,5 +1,5 @@
 # Lệnh trên máy lập trình. Kiểm kiểu, test nặng và build chạy trên GitHub Actions.
-.PHONY: setup db dev-api dev-web dev-renderer check lock
+.PHONY: setup db dev-api dev-worker dev-web dev-renderer check lock
 
 setup:  ## Cài thư viện của core
 	cd core/api && uv sync --locked
@@ -11,6 +11,9 @@ db:  ## Bật PostgreSQL của máy lập trình và đưa lên bản mới nh�
 
 dev-api:
 	cd core/api && uv run uvicorn lecture_core.app:create_app --factory --reload --port 8010
+
+dev-worker:
+	cd core/api && uv run lecture-core worker
 
 dev-web:
 	cd core && LECTURE_DEV_API=http://localhost:8010 pnpm --filter @core/web dev

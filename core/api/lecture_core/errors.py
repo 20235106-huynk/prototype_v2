@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException
 
 
@@ -54,6 +55,12 @@ async def _invalid_input(_: Request, error: Exception) -> JSONResponse:
     return ApiError(422, "invalid_input", message, {"fields": fields}).response()
 
 
+async def _bad_data(_: Request, error: Exception) -> JSONResponse:
+    """Giá trị mà PostgreSQL không lưu được, ví dụ ký tự rỗng trong chữ."""
+    message = "Nội dung có ký tự không lưu được. Bạn xóa ký tự lạ rồi thử lại."
+    return ApiError(422, "invalid_input", message).response()
+
+
 async def _http_error(_: Request, error: Exception) -> JSONResponse:
     """Lỗi do khung web tự sinh, ví dụ sai đường dẫn."""
     assert isinstance(error, HTTPException)
@@ -72,5 +79,6 @@ async def _crash(_: Request, error: Exception) -> JSONResponse:
 def add_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ApiError, _api_error)
     app.add_exception_handler(RequestValidationError, _invalid_input)
+    app.add_exception_handler(DataError, _bad_data)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(Exception, _crash)

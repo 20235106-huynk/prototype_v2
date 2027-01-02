@@ -13,6 +13,8 @@ from lecture_core.config import Settings, load_settings
 from lecture_core.db import Db, create_engine, create_sessions
 from lecture_core.errors import ApiError, add_error_handlers
 from lecture_core.origin import OriginCheck
+from lecture_core.runs.kinds import RunKinds
+from lecture_core.runs.routes import router as runs_router
 
 API_PREFIX = "/api/v1"
 
@@ -31,7 +33,7 @@ async def health(db: Db) -> dict[str, str]:
     return {"status": "ok"}
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, run_kinds: RunKinds | None = None) -> FastAPI:
     settings = settings or load_settings()
     engine = create_engine(settings.database_url)
 
@@ -48,6 +50,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    # Các thẻ sau đưa loại việc của core và của package vào đây.
+    app.state.run_kinds = run_kinds or RunKinds()
     app.state.sessions = create_sessions(engine)
     app.add_middleware(OriginCheck, origin=settings.web_origin)
     add_error_handlers(app)
@@ -55,5 +59,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix=API_PREFIX)
     api.include_router(health_router)
     api.include_router(accounts_router)
+    api.include_router(runs_router)
     app.include_router(api)
     return app

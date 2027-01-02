@@ -24,3 +24,10 @@ def test_tao_tai_khoan(monkeypatch: pytest.MonkeyPatch) -> None:
     cli.main(["lock-user", "a@example.com"])
     with pytest.raises(SystemExit, match="Không có tài khoản"):
         cli.main(["unlock-user", "b@example.com"])
+
+
+def test_cap_credit(monkeypatch: pytest.MonkeyPatch) -> None:
+    run(monkeypatch, "mat-khau-dung", "create-user", "a@example.com", "--name", "A")
+    cli.main(["grant-credits", "a@example.com", "20", "--reason", "Dùng thử"])
+    with pytest.raises(SystemExit, match="bạn còn 20"):
+        cli.main(["grant-credits", "a@example.com", "-30", "--reason", "Nhầm"])

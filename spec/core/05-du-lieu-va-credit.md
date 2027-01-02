@@ -96,7 +96,10 @@ Giao dịch thành công là việc đã nằm trong hàng đợi. Không có b�
 - Mỗi phần tốn tiền làm xong thì lưu vào `run_parts`. Lượt thử sau dùng lại phần đã có.
 - Lỗi tạm thời, hoặc worker mất nhịp sống quá 2 phút, thì về `queued`, chờ 20 giây và được thử thêm đúng một lần. Lần nữa thì `failed`.
 - Tắt worker để nâng cấp không tăng `retries`.
-- Mỗi loại có giờ hạn riêng trong cấu hình, tính cho từng lượt chạy, không tính lúc chờ.
+- Mỗi loại có giờ hạn riêng, tính cho từng lượt chạy, không tính lúc chờ. Quá giờ thì `failed` luôn, không thử lại.
+- Tiến trình bị treo giữa giao dịch quá 60 giây thì PostgreSQL tự ngắt kết nối của nó. Không có giới hạn này thì nó giữ khóa mãi và không ai thu hồi được việc.
+- Việc đang chờ của một package đã tắt thì `failed` và hoàn credit.
+- Nhật ký chỉ ghi loại lỗi và chỗ lỗi, không ghi lời lỗi, vì trong đó có thể có nội dung bài.
 
 ### Kết thúc
 Trong một giao dịch: khóa bài, khóa lần chạy, kiểm tra còn `running` và đúng `lease`, đọc bản mới nhất của bài, chỉ ghi đè phần mình phụ trách, tính lại `file_refs`, gọi `save_result` của package, đặt `completed`, rồi hoàn credit phần không làm được nếu có.

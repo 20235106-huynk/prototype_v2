@@ -52,7 +52,7 @@ Mốc B đặt sớm vì rủi ro lớn nhất là các phần không ghép đư
 - Lấy từ v1: `core/security.py`, `domains/auth`, `cli.py`.
 
 **A4. Lần chạy, worker, credit và hạn mức**
-- Làm: `runs`, `run_parts`, `credit_entries`, `quota_uses`; mở, nhận, chạy, kết thúc, dừng, thu hồi; thử lại một lần; số chỗ riêng cho từng nhóm việc; tối đa 20 lần mở mỗi phút một người; bảng giá trong cấu hình; việc so sổ hằng ngày; một loại việc giả để test; `lessons` ở mức tối thiểu.
+- Làm: `runs`, `run_parts`, `credit_entries`, `quota_uses`; mở, nhận, chạy, kết thúc, dừng, thu hồi; thử lại một lần; số chỗ riêng cho từng nhóm việc; tối đa 20 lần mở mỗi phút một người; bảng giá trong cấu hình; việc so sổ hằng ngày; một loại việc giả để test; `lessons` ở mức tối thiểu. Lần chạy gắn với tài liệu để tới thẻ làm phần đọc tài liệu.
 - Xong khi: cả 12 tình huống của `trials/queue` thành test thật và đạt, trong đó có năm trường hợp đầu ở 09 §1.
 - Dùng lại: `trials/queue`.
 

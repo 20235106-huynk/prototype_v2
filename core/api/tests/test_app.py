@@ -68,3 +68,11 @@ def test_cau_hinh_that_phai_dat_du(monkeypatch: pytest.MonkeyPatch) -> None:
         load_settings()
     assert "https://" in str(error.value)
     assert "bi-mat" not in str(error.value)
+
+
+def test_doi_mot_gia_khong_mat_cac_gia_khac(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LECTURE_PRICES", '{"slides": {"cost": 8}}')
+    monkeypatch.setenv("LECTURE_WORKER_SLOTS", '{"video": 2}')
+    settings = load_settings()
+    assert (settings.prices["slides"].cost, settings.prices["outline"].free_per_day) == (8, 15)
+    assert settings.worker_slots == {"compose": 3, "read": 3, "video": 2}

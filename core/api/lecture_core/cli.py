@@ -3,7 +3,9 @@
 import argparse
 import asyncio
 import getpass
+import logging
 import re
+import signal
 import sys
 from collections.abc import Awaitable, Callable
 
@@ -15,8 +17,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from lecture_core.accounts import passwords, service
 from lecture_core.accounts.models import Role, User
 from lecture_core.config import load_settings
+from lecture_core.credits.models import EntryKind
+from lecture_core.credits.service import change_balance
 from lecture_core.db import create_engine, create_sessions
 from lecture_core.errors import ApiError
+from lecture_core.runs.kinds import RunKinds
+from lecture_core.runs.worker import Worker
 
 
 def migrate() -> None:
@@ -55,6 +61,19 @@ def with_db(work: Callable[[AsyncSession], Awaitable[None]]) -> None:
         raise SystemExit(error.message) from None
 
 
+async def run_worker() -> None:
+    settings = load_settings()
+    engine = create_engine(settings.database_url)
+    stop = asyncio.Event()
+    for name in (signal.SIGTERM, signal.SIGINT):
+        asyncio.get_running_loop().add_signal_handler(name, stop.set)
+    try:
+        # Các thẻ sau đưa loại việc của core và của package vào đây.
+        await Worker(settings, create_sessions(engine), RunKinds()).run(stop)
+    finally:
+        await engine.dispose()
+
+
 async def _find(db: AsyncSession, email: str) -> User:
     user = await db.scalar(select(User).where(User.email == service.clean_email(email)))
     if user is None:
@@ -66,14 +85,18 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="lecture-core")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("migrate", help="Đưa cơ sở dữ liệu lên bản mới nhất")
+    commands.add_parser("worker", help="Chạy các việc nền")
     create = commands.add_parser("create-user", help="Tạo tài khoản")
     create.add_argument("--name", required=True, help="Tên hiện trên màn hình")
     create.add_argument("--admin", action="store_true", help="Cho quyền quản trị")
     reset = commands.add_parser("set-password", help="Đặt lại mật khẩu, đăng xuất mọi nơi")
     lock = commands.add_parser("lock-user", help="Khóa tài khoản, đăng xuất mọi nơi")
     unlock = commands.add_parser("unlock-user", help="Mở khóa tài khoản")
-    for item in (create, reset, lock, unlock):
+    grant = commands.add_parser("grant-credits", help="Cộng credit; số âm là trừ bớt")
+    grant.add_argument("--reason", required=True, help="Ghi vào sổ")
+    for item in (create, reset, lock, unlock, grant):
         item.add_argument("email")
+    grant.add_argument("amount", type=int)
     for item in (create, reset):
         item.add_argument("--password-stdin", action="store_true", help="Đọc mật khẩu từ stdin")
     args = parser.parse_args(argv)
@@ -81,6 +104,12 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "migrate":
         migrate()
         return
+    if args.command == "worker":
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+        asyncio.run(run_worker())
+        return
+    if args.command == "grant-credits" and args.amount == 0:
+        raise SystemExit("Số credit phải khác 0.")
     if args.command == "create-user" and not re.fullmatch(
         r"[^@\s]{1,64}@[^@\s]{1,180}", args.email.strip()
     ):
@@ -93,6 +122,10 @@ def main(argv: list[str] | None = None) -> None:
             await service.create_user(db, args.email, args.name, password, role)
         elif args.command == "set-password":
             await service.set_password(db, await _find(db, args.email), password)
+        elif args.command == "grant-credits":
+            user = await _find(db, args.email)
+            await change_balance(db, user.id, EntryKind.GRANT, args.amount, reason=args.reason)
+            await db.commit()
         else:
             await service.set_locked(db, await _find(db, args.email), args.command == "lock-user")
 

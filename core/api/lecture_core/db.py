@@ -39,8 +39,15 @@ class Row(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
-def create_engine(url: str) -> AsyncEngine:
-    return create_async_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 5})
+def create_engine(url: str, idle_seconds: float = 60) -> AsyncEngine:
+    """`idle_seconds`: một tiến trình bị treo giữa giao dịch thì PostgreSQL tự ngắt nó sau bấy lâu.
+
+    Không có giới hạn này, tiến trình treo giữ khóa mãi và worker khác không thu hồi được việc.
+    """
+    options = f"-c idle_in_transaction_session_timeout={int(idle_seconds * 1000)}"
+    return create_async_engine(
+        url, pool_pre_ping=True, connect_args={"connect_timeout": 5, "options": options}
+    )
 
 
 def create_sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
