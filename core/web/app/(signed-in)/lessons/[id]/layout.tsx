@@ -14,7 +14,7 @@ const NEEDS_SLIDES = "Bạn cần có slide trước. Bạn sang bước Slide �
 
 /** Bốn bước, kèm lý do nếu chưa mở được (spec/core/01, mục 3). */
 function steps(lesson: LessonView) {
-  const locked = lesson.has_slides ? "" : NEEDS_SLIDES;
+  const locked = lesson.deck ? "" : NEEDS_SLIDES;
   return [
     { path: "material", name: "Tài liệu", locked: "" },
     { path: "slides", name: "Slide", locked: "" },

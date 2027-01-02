@@ -114,6 +114,10 @@ class Settings(BaseSettings):
     run_cost_limit: Decimal = Field(default=Decimal(1), gt=0)
     # Nhận JSON, chỉ cần ghi vai và trường muốn đổi, ví dụ {"writer": {"model": "..."}}.
     models: dict[Role, ModelConfig] = Field(default_factory=dict, validate_default=True)
+    # Giới hạn của một bài (spec/core/04, mục 11).
+    max_slides: int = Field(default=60, ge=1)
+    max_blocks: int = Field(default=6, ge=1)
+    max_steps: int = Field(default=20, ge=1)
     # Hai bảng dưới nhận JSON và chỉ cần ghi dòng muốn đổi, ví dụ {"slides": {"cost": 8}}.
     prices: dict[str, Price] = PRICES
     worker_slots: dict[Literal["compose", "read", "video"], Annotated[int, Field(ge=1)]] = Field(

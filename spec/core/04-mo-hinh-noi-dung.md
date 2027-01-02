@@ -36,7 +36,7 @@ Mỗi phần có mã cố định, tên, loại hoạt động, số phút, mụ
 | Trường | Ý nghĩa |
 |---|---|
 | `id` | Cố định, sắp xếp lại không đổi |
-| `rev` | Số bản của slide, tăng mỗi lần đổi |
+| `rev` | Số bản: lấy theo số phiên bản nội dung của bài lúc slide đổi lần cuối, nên xóa rồi thêm lại không trùng số cũ |
 | `section_id` | Thuộc phần nào của dàn ý |
 | `title` | Tiêu đề |
 | `layout` | Bố cục: cách chia vùng trên slide |
@@ -63,7 +63,7 @@ Mỗi khối có `id`, `type`, `v` (phiên bản dữ liệu), `zone`, `data`, `
 | `choice` | Câu hỏi chọn đáp án; đáp án là bước hiện riêng |
 
 - Chữ trong mọi khối ghi được ngôn ngữ, để máy đọc đúng giọng và trình duyệt tách từ đúng.
-- File luôn được tham chiếu bằng mã. Máy chủ điền đường dẫn khi trả về; trình duyệt không gửi đường dẫn lên.
+- File luôn được tham chiếu bằng mã. Máy chủ gửi kèm bài một bảng đường dẫn có hạn theo mã; dữ liệu khối không chứa đường dẫn. Danh sách file của khối được lưu cạnh khối, nên gỡ package thì file vẫn không bị dọn.
 - Khối lạ hoặc hỏng dữ liệu không làm hỏng slide: hiện bản chữ, giữ nguyên dữ liệu gốc.
 
 ## 6. Bước hiện và cảnh
@@ -119,9 +119,10 @@ Core tính bằng dấu vết của phần trước, lưu cạnh phần sau. Đ�
 
 ## 9. Lưu
 
-- Dàn ý và bộ slide lưu dạng JSON trong bảng bài, kèm số phiên bản nội dung. Dàn ý gửi bản cũ thì bị từ chối. Mỗi slide có số bản riêng (`rev`), nên chỉ slide bị sửa hai nơi mới bị từ chối.
+- Dàn ý và bộ slide lưu dạng JSON trong bảng bài, kèm số phiên bản nội dung. Dàn ý và từng slide có số bản riêng (`rev`), nên chỉ phần bị sửa hai nơi mới bị từ chối.
 - Máy chủ kiểm tra từng khối bằng `Model` của nó trước khi lưu. Khối sai thì từ chối cả lần lưu và chỉ rõ ô sai. Khối thiếu package hoặc nâng cấp lỗi thì không kiểm tra: máy chủ giữ nguyên bản đã lưu, nên các slide khác vẫn sửa được.
 - Trường do máy chủ giữ (bản chữ, file, dấu vết, bản trước) bị bỏ qua nếu trình duyệt gửi lên.
+- Giáo viên sửa dàn ý hay cảnh đang mang dấu cũ thì dấu đó vẫn còn: sửa một chỗ không có nghĩa là cả phần đã khớp lại.
 - Trước khi AI thay cả bộ slide, bộ cũ được giữ lại một bản.
 
 ## 10. Khai kiểu một lần

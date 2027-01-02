@@ -87,7 +87,7 @@ Mốc B đặt sớm vì rủi ro lớn nhất là các phần không ghép đư
 | **B5** | Đường mỏng tới video | 04 §6; 07 §8 | B3, B4 | V |
 
 **B1. Mô hình bài, slide, khối và lưu**
-- Làm: `lessons` đủ cột; kiểu slide, khối, dàn ý; bản chữ và bước do máy chủ tính; nâng phiên bản khối; khối lạ giữ nguyên; `PATCH /deck` theo từng slide; khóa phần AI đang làm; các giới hạn ở 04 §11; khung tính dấu cũ; cảnh lưu danh sách mã bước, mất bước thì dồn lời về bước trước và đánh dấu cần xem.
+- Làm: `lessons` đủ cột, trừ tài liệu và khoảng trang (C1); kiểu slide, khối, dàn ý; bản chữ và bước do máy chủ tính; nâng phiên bản khối; khối lạ giữ nguyên; `PATCH /deck` theo từng slide; khóa phần AI đang làm; các giới hạn ở 04 §11; khung tính dấu cũ; cảnh lưu danh sách mã bước, mất bước thì dồn lời về bước trước và đánh dấu cần xem.
 - Xong khi: lưu hai slide từ hai nơi cùng được; cùng một slide thì nơi sau nhận `409` kèm bản mới; sửa slide khác được khi bài có khối của package đã gỡ; lưu không làm mất `rev`, bản chữ, bước; quá giới hạn bị từ chối kèm chỗ sai; bài của người khác trả `404`.
 
 **B2. Thành phần vẽ và khối chữ, danh sách**

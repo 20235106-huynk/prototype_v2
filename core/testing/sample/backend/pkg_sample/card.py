@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from lecture_contract import BlockType, Data
+from lecture_contract import BlockType, Data, Step
 from pydantic import Field
 
 
@@ -31,10 +31,16 @@ def card_text(card: Card) -> str:
     )
 
 
+def card_steps(card: Card) -> list[Step]:
+    """Vế phải của mỗi cặp là một đáp án."""
+    return [Step(id=item.id, answer=True) for item in card.items if isinstance(item, Pair)]
+
+
 CARD = BlockType(
     name="sample.card",
     version=1,
     model=Card,
     text=card_text,
+    steps=card_steps,
     example=Card(items=[Word(id="a", text="Xin chào"), Pair(id="b", left="Một", right="Hai")]),
 )
