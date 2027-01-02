@@ -6,7 +6,7 @@ import binascii
 import logging
 import random
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Literal
@@ -18,9 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from lecture_core.ai import answers, fake
 from lecture_core.ai.client import ModelClient
-from lecture_core.ai.errors import AiError, BadFormat, CallError, CostLimit, Overloaded
+from lecture_core.ai.errors import BadFormat, CallError, CostLimit, Overloaded
 from lecture_core.ai.models import AiCall
 from lecture_core.config import Role, Settings
+from lecture_core.gpu.machine import Gpu, GpuOff, Service
 
 log = logging.getLogger(__name__)
 
@@ -50,11 +51,13 @@ class Ai:
         client: ModelClient,
         sessions: async_sessionmaker[AsyncSession],
         run_id: UUID,
+        gpu: Gpu | None = None,
     ) -> None:
         self._settings = settings
         self._client = client
         self._sessions = sessions
         self._run_id = run_id
+        self._gpu = gpu
 
     @property
     def _is_fake(self) -> bool:
@@ -119,18 +122,20 @@ class Ai:
         return await self._call("image", "/images/generations", body, _read_picture)
 
     async def read_page(self, page: Picture) -> str:
-        """Chữ trong ảnh một trang. Thẻ C2 nối với máy GPU."""
-        if not self._is_fake:
-            raise AiError("chưa nối máy đọc chữ")
-        await self._record_fake("ocr")
-        return fake.PAGE_TEXT
+        """Chữ trong ảnh một trang, dạng Markdown. Trang không có chữ thì trả chuỗi rỗng."""
+        if self._settings.fake_gpu:
+            await self._record_fake("ocr")
+            return fake.PAGE_TEXT
+        payload = {"image_base64": base64.b64encode(page.data).decode()}
+        return await self._call_gpu(Service.OCR, payload, _read_text)
 
     async def speak(self, text: str, voice: str, speed: float = 1.0) -> bytes:
-        """Giọng đọc, dạng WAV. Thẻ D1 nối với máy GPU."""
-        if not self._is_fake:
-            raise AiError("chưa nối máy giọng đọc")
-        await self._record_fake("voice")
-        return fake.speech(text, speed)
+        """Giọng đọc, dạng WAV."""
+        if self._settings.fake_gpu:
+            await self._record_fake("voice")
+            return fake.speech(text, speed)
+        payload = {"text": text, "voice": voice, "speed": speed}
+        return await self._call_gpu(Service.VOICE, payload, _read_speech)
 
     async def _call[T](
         self,
@@ -139,28 +144,49 @@ class Ai:
         body: dict[str, Any],
         read: Callable[[dict[str, Any]], T],
     ) -> T:
-        """Gọi, thử lại lỗi tạm thời, và ghi sổ từng lần."""
         config = self._settings.models[role]
+        return await self._send(
+            role, config.model, lambda: self._client.post(config, path, body), read
+        )
+
+    async def _call_gpu[T](
+        self, service: Service, payload: dict[str, Any], read: Callable[[dict[str, Any]], T]
+    ) -> T:
+        async def once() -> dict[str, Any]:
+            if self._gpu is None:
+                raise GpuOff(service)
+            return await self._gpu.call(service, payload)
+
+        return await self._send(service.value, "gpu", once, read)
+
+    async def _send[T](
+        self,
+        role: Role,
+        model: str,
+        send: Callable[[], Awaitable[dict[str, Any]]],
+        read: Callable[[dict[str, Any]], T],
+    ) -> T:
+        """Gọi, thử lại lỗi tạm thời, và ghi sổ từng lần."""
         for wait in (*WAITS, None):
             await self._check_limit()
             started = time.monotonic()
             usage = Usage()
             try:
-                data = await self._client.post(config, path, body)
+                data = await send()
                 usage = self._usage(role, data)
                 result = read(data)
             except CallError as error:
-                await self._record(role, config.model, error.outcome, started, usage)
-                log.warning("Gọi %s (%s) hỏng: %s", role, config.model, error.outcome)
+                await self._record(role, model, error.outcome, started, usage)
+                log.warning("Gọi %s (%s) hỏng: %s", role, model, error.outcome)
                 if not error.temporary:
                     raise
                 pause = max(wait or 0, error.retry_after or 0)
                 if wait is None or pause > LONGEST_WAIT:
                     raise Overloaded(error.outcome) from None
             else:
-                await self._record(role, config.model, "ok", started, usage)
+                await self._record(role, model, "ok", started, usage)
                 if usage.cost is None:
-                    log.error("Không biết giá của %s nên trần tiền không tính được", config.model)
+                    log.error("Không biết giá của %s nên trần tiền không tính được", model)
                 return result
             # Lệch nhau một chút để các phần soạn song song không dồn vào cùng lúc.
             await asyncio.sleep(pause * random.uniform(1, 1.25))
@@ -179,6 +205,8 @@ class Ai:
             raise CostLimit
 
     def _usage(self, role: Role, data: dict[str, Any]) -> Usage:
+        if role in Service:
+            return Usage(cost=Decimal(0))  # máy GPU trả tiền theo giờ, không theo lần gọi
         found = data.get("usage")
         if not isinstance(found, dict):
             found = {}
@@ -236,3 +264,20 @@ def _read_picture(data: dict[str, Any]) -> bytes:
     if not picture:
         raise CallError("bad_reply", temporary=True)
     return picture
+
+
+def _read_text(result: dict[str, Any]) -> str:
+    text = result.get("markdown")
+    if not isinstance(text, str):
+        raise CallError("bad_reply", temporary=True)
+    return text
+
+
+def _read_speech(result: dict[str, Any]) -> bytes:
+    try:
+        speech = base64.b64decode(result["audio_base64"], validate=True)
+    except (KeyError, TypeError, ValueError):
+        speech = b""
+    if not speech:
+        raise CallError("bad_reply", temporary=True)
+    return speech

@@ -20,6 +20,7 @@ from lecture_core.ai.errors import CostLimit
 from lecture_core.ai.gateway import Ai
 from lecture_core.config import Settings
 from lecture_core.credits.service import wrong_balances
+from lecture_core.gpu.machine import Gpu, GpuOff
 from lecture_core.runs import service
 from lecture_core.runs.context import RunContext
 from lecture_core.runs.kinds import RunKind, RunKinds, RunResult
@@ -76,6 +77,7 @@ class Worker:
         self._timing = timing or Timing()
         self._jobs = jobs
         self._models = ModelClient(settings)
+        self._gpu = Gpu(settings.vast_key) if settings.vast_key else None
         self._stopping = False
         self._news = asyncio.Event()
 
@@ -104,6 +106,8 @@ class Worker:
                 task.cancel()
             await asyncio.gather(*slots, *helpers, return_exceptions=True)
             await self._models.close()
+            if self._gpu:
+                await self._gpu.close()
 
     def _wake(self) -> None:
         self._news.set()
@@ -154,7 +158,7 @@ class Worker:
 
     async def _work(self, kind: RunKind, run: Run) -> RunResult:
         data = kind.input.model_validate(run.input)
-        ai = Ai(self._settings, self._models, self._sessions, run.id)
+        ai = Ai(self._settings, self._models, self._sessions, run.id, self._gpu)
         context = RunContext(self._sessions, run.id, run.lease, run.lesson_id, data, ai)
         return await kind.work(context)
 
@@ -169,6 +173,8 @@ class Worker:
             await self._fail(run, service.CRASHED, retry=True)
         except CostLimit:
             await self._fail(run, service.TOO_COSTLY, retry=False)
+        except GpuOff:
+            await self._fail(run, service.SERVICE_OFF, retry=False)
         except (Exception, asyncio.CancelledError) as error:
             if isinstance(error, asyncio.CancelledError) and not work.cancelled():
                 raise  # worker đang tắt, không phải việc tự hủy

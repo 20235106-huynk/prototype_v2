@@ -24,6 +24,8 @@ from lecture_core.db import create_engine, create_sessions
 from lecture_core.errors import ApiError
 from lecture_core.files.service import sweep
 from lecture_core.files.storage import create_storage
+from lecture_core.gpu import commands as gpu_commands
+from lecture_core.gpu.machine import IMAGE_TAG
 from lecture_core.packages.registry import load_packages, read_web_packages
 from lecture_core.runs.kinds import RunKinds
 from lecture_core.runs.worker import Job, Worker
@@ -94,6 +96,10 @@ def main(argv: list[str] | None = None) -> None:
     commands.add_parser("migrate", help="Đưa cơ sở dữ liệu lên bản mới nhất")
     commands.add_parser("packages", help="Xem package nào đang chạy, package nào bị tắt")
     commands.add_parser("worker", help="Chạy các việc nền")
+    gpu = commands.add_parser("gpu", help="Bật, xem, tắt máy GPU. Bật là bắt đầu tốn tiền")
+    gpu.add_argument("action", choices=["up", "status", "down"])
+    gpu.add_argument("--tag", default=IMAGE_TAG, help="Mã commit của image muốn thử")
+    gpu.add_argument("--idle-minutes", type=int, default=60, help="Không có việc thì tự trả")
     create = commands.add_parser("create-user", help="Tạo tài khoản")
     create.add_argument("--name", required=True, help="Tên hiện trên màn hình")
     create.add_argument("--admin", action="store_true", help="Cho quyền quản trị")
@@ -122,6 +128,9 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "worker":
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         asyncio.run(run_worker())
+        return
+    if args.command == "gpu":
+        asyncio.run(gpu_commands.run(load_settings(), args.action, args.tag, args.idle_minutes))
         return
     if args.command == "grant-credits" and args.amount == 0:
         raise SystemExit("Số credit phải khác 0.")

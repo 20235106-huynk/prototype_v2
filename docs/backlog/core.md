@@ -128,7 +128,7 @@ Mốc B đặt sớm vì rủi ro lớn nhất là các phần không ghép đư
 
 **C1. Đọc tài liệu.** Xong khi: bộ file mẫu (chữ sạch, hai cột, có hình, hỏng, bom nén, quá dài) ra đúng mục, trang, hình hoặc đúng lỗi; đọc thêm trang không đổi mã mục cũ; tối đa 30 ảnh, 30 trang, 25 MB; có kênh tiến độ trước khi có bài; xóa tài liệu còn bài dùng thì nhận `in_use`. Lấy từ v1: `domains/materials/{parser,isolated,office_zip,images,reading}.py`.
 
-**C2. OCR.** Xong khi: trang ảnh đọc được trên máy GPU; máy tắt thì ảnh trang vẫn lưu và giáo viên thấy lý do; đọc lại chỉ làm trang lỗi. Lấy từ v1: `infra/vast`, `core/vast.py`, `domains/materials/ocr.py`.
+**C2. OCR.** Lời gọi và lệnh thuê máy đã có ở A8, đang dùng image của v1; cần sửa model thì chuyển mã nguồn image sang đây. Xong khi: trang ảnh đọc được trên máy GPU; máy tắt thì ảnh trang vẫn lưu và giáo viên thấy lý do; đọc lại chỉ làm trang lỗi. Lấy từ v1: `infra/vast`, `core/vast.py`, `domains/materials/ocr.py`.
 
 **C3. Màn hình Tài liệu.** Xong khi: tải lên, chọn trang bằng ảnh nhỏ, điền thông tin, tùy chọn của package tự hiện; đóng trang rồi mở lại không mất gì; danh sách bài tìm, nhân bản, xóa được; bài đang có lần chạy thì không xóa được. Lấy từ v1: `features/create-lecture`, `features/lecture-history`.
 

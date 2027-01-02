@@ -17,6 +17,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from lecture_core.credits import service as credits
 from lecture_core.errors import ApiError, not_found, too_many_requests
+from lecture_core.gpu.machine import Service
+from lecture_core.gpu.watch import service_off
 from lecture_core.lessons.models import Lesson
 from lecture_core.runs.kinds import RunKind, RunKinds, RunResult
 from lecture_core.runs.models import ACTIVE, Run, RunStatus, Slot
@@ -52,6 +54,9 @@ TOO_LONG = Failure("took_too_long", "Việc này chạy quá lâu nên đã dừ
 TOO_COSTLY = Failure(
     "cost_limit",
     "Việc này tốn hơn mức cho phép nên đã dừng. Bạn thử chọn ít trang hơn.",
+)
+SERVICE_OFF = Failure(
+    "service_off", "Máy xử lý đang tắt nên việc này chưa làm được. Bạn thử lại sau."
 )
 NO_KIND = Failure("package_unavailable", "Môn của bài đang tắt nên việc này không chạy được.")
 
@@ -102,8 +107,12 @@ async def open_run(
     data: BaseModel,
     expected_cost: int,
     request_id: UUID,
+    ready: Collection[Service] = (),
 ) -> Run:
-    """Giao dịch thành công là việc đã nằm trong hàng đợi và đã trừ credit."""
+    """Giao dịch thành công là việc đã nằm trong hàng đợi và đã trừ credit.
+
+    `ready` là các dịch vụ GPU đang bật.
+    """
     query = select(Lesson).where(Lesson.id == lesson_id, Lesson.user_id == user_id)
     lesson = await db.scalar(
         query.with_for_update(key_share=True).execution_options(populate_existing=True)
@@ -117,6 +126,9 @@ async def open_run(
             raise _request_reused()
         return old
 
+    for needed in sorted(kind.needs):
+        if needed not in ready:
+            raise service_off(needed)
     active = select(Run.slot).where(Run.lesson_id == lesson_id, Run.status.in_(ACTIVE))
     busy = BLOCKED_BY[kind.slot] & {Slot(slot) for slot in await db.scalars(active)}
     if busy:

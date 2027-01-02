@@ -33,4 +33,14 @@ File tải lên nằm ở `core/api/.data/files`. Muốn dùng kho S3 thì đặ
 
 Chưa đặt `LECTURE_AI_KEY` thì mọi lời gọi AI dùng bản giả, không tốn tiền. Đặt khóa là gọi model thật.
 
+Đọc chữ trong ảnh và giọng đọc chạy trên một máy GPU thuê ở Vast.ai, cần `LECTURE_VAST_KEY`:
+
+```bash
+make gpu-up         # thuê máy, bắt đầu tính tiền; khoảng 10 phút thì sẵn sàng
+make gpu-status
+make gpu-down       # trả máy
+```
+
+Chỉ thuê máy dưới 0,45 USD mỗi giờ. Quên tắt thì máy tự trả sau 60 phút không có việc.
+
 Kiểm kiểu và build web chạy trên GitHub Actions.

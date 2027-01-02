@@ -40,7 +40,7 @@ Trạng thái: bản nháp, chưa duyệt.
 | `POST /lessons`, `GET /lessons` | Tạo bài nháp, danh sách |
 | `GET`, `PATCH`, `DELETE /lessons/{id}` | Chi tiết, sửa thông tin, xóa |
 | `POST /lessons/{id}/duplicate` | Nhân bản |
-| `GET /lessons/{id}/costs` | Giá và lượt miễn phí còn lại của mọi việc; với video thì kèm cảnh báo của `check_video` |
+| `GET /lessons/{id}/costs` | Giá, lượt miễn phí còn lại và lý do chưa bấm được (`unavailable`) của mọi việc; với video thì kèm cảnh báo của `check_video` |
 | `POST /lessons/{id}/supplies`, `DELETE .../supplies/{sid}` | Thêm, bỏ học liệu |
 | `PATCH /lessons/{id}/sources/{code}` | Sửa chữ hoặc xác nhận đã soát một nguồn thêm |
 | `PUT /lessons/{id}/outline` | Lưu dàn ý |

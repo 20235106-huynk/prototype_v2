@@ -14,6 +14,8 @@ from lecture_core.accounts.routes import CurrentUser
 from lecture_core.credits.service import free_uses_left, today
 from lecture_core.db import Db
 from lecture_core.errors import ApiError, not_found
+from lecture_core.gpu.machine import Service
+from lecture_core.gpu.watch import OFF_MESSAGES
 from lecture_core.lessons.models import Lesson
 from lecture_core.lessons.routes import OwnLesson
 from lecture_core.runs import service
@@ -30,6 +32,15 @@ CHANNEL_SECONDS = 30 * 60
 def get_kinds(request: Request) -> RunKinds:
     kinds: RunKinds = request.app.state.run_kinds
     return kinds
+
+
+def get_ready(request: Request) -> frozenset[Service]:
+    """Các dịch vụ GPU đang bật, theo lần hỏi gần nhất."""
+    ready: frozenset[Service] = request.app.state.gpu_watch.ready
+    return ready
+
+
+ReadyServices = Annotated[frozenset[Service], Depends(get_ready)]
 
 
 class RunInput(BaseModel):
@@ -92,6 +103,8 @@ class Cost(BaseModel):
     cost: int
     # Số lượt còn được miễn phí hôm nay.
     free_left: int
+    # Lý do chưa bấm được, ví dụ máy GPU đang tắt.
+    unavailable: str | None
 
 
 async def _read(
@@ -115,7 +128,10 @@ async def active_runs(lesson: OwnLesson, db: Db) -> LessonRuns:
 
 @router.get("/lessons/{lesson_id}/costs")
 async def costs(
-    lesson: OwnLesson, db: Db, kinds: Annotated[RunKinds, Depends(get_kinds)]
+    lesson: OwnLesson,
+    db: Db,
+    kinds: Annotated[RunKinds, Depends(get_kinds)],
+    ready: ReadyServices,
 ) -> list[Cost]:
     day = today()
     return [
@@ -123,6 +139,7 @@ async def costs(
             kind=kind.name,
             cost=kind.price.cost,
             free_left=await free_uses_left(db, lesson.user_id, kind.name, kind.price, day),
+            unavailable=next((OFF_MESSAGES[name] for name in sorted(kind.needs - ready)), None),
         )
         for kind in kinds.values()
     ]
@@ -176,10 +193,11 @@ async def open_run(
     db: Db,
     user: CurrentUser,
     kinds: Annotated[RunKinds, Depends(get_kinds)],
+    ready: ReadyServices,
 ) -> RunView:
     kind, data = service.parse_input(kinds, body.kind, body.input)
     run = await service.open_run(
-        db, user.id, lesson_id, kind, data, body.expected_cost, body.request_id
+        db, user.id, lesson_id, kind, data, body.expected_cost, body.request_id, ready
     )
     await db.commit()
     return RunView.of(run)

@@ -10,6 +10,7 @@ from lecture_contract import Price
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from lecture_core.gpu.machine import Service
 from lecture_core.lessons.models import Lesson
 from lecture_core.runs.models import Run, Slot
 
@@ -48,6 +49,8 @@ class RunKind:
     save: Callable[[AsyncSession, Lesson, Run, Any], Awaitable[None]] | None = None
     # Ném ApiError khi bài chưa đủ điều kiện để mở việc này.
     check: Callable[[AsyncSession, Lesson, Any], Awaitable[None]] | None = None
+    # Dịch vụ GPU phải đang bật thì mới mở được việc này.
+    needs: frozenset[Service] = frozenset()
     # Số lần tính giá, ví dụ số hình cần tạo.
     count: Callable[[Any], int] = lambda _: 1
 
