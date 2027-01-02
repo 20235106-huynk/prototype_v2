@@ -95,11 +95,17 @@ function Zone({
     }
   }, [fit]);
 
-  // Phông về sau lần vẽ đầu thì bề rộng chữ đổi.
+  // Phông hay hình về sau lần vẽ đầu thì chỗ trống đổi.
   useEffect(() => {
     const again = () => setFit((old) => ({ ...old, level: 0 }));
+    const box = zone.current;
     document.fonts.addEventListener("loadingdone", again);
-    return () => document.fonts.removeEventListener("loadingdone", again);
+    // Sự kiện `load` của hình không nổi lên, nên bắt ở chiều đi xuống.
+    box?.addEventListener("load", again, true);
+    return () => {
+      document.fonts.removeEventListener("loadingdone", again);
+      box?.removeEventListener("load", again, true);
+    };
   }, []);
 
   return (

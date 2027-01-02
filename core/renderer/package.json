@@ -7,10 +7,17 @@
     "dev": "node --watch src/main.ts",
     "start": "node src/main.ts",
     "typecheck": "tsc -p .",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "samples": "node src/samples.ts"
   },
   "devDependencies": {
     "@types/node": "^24",
+    "@types/pngjs": "^6.0.5",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0"
   }
 }

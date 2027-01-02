@@ -1,0 +1,41 @@
+# Vẽ slide mẫu bằng bản web thật rồi so với ảnh đã duyệt (spec/core/09, mục 1).
+name: render
+on:
+  pull_request:
+    paths:
+      - core/contract/**
+      - core/renderer/**
+      - core/testing/**
+      - core/web/app/render/**
+      - core/web/features/slide/**
+      - core/pnpm-lock.yaml
+      - .github/workflows/render.yml
+permissions:
+  contents: read
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: core}}
+    env: {NEXT_TELEMETRY_DISABLED: 1, LECTURE_PACKAGES: core/testing/sample}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6.1.1
+        with: {package_json_file: core/package.json}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: pnpm, cache-dependency-path: core/pnpm-lock.yaml}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @core/renderer exec playwright-core install --with-deps --only-shell chromium
+      - run: pnpm build
+      - name: So ảnh slide mẫu
+        run: |
+          pnpm --filter @core/web start > web.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:3010/render; do sleep 1; done' || { cat web.log; exit 1; }
+          pnpm --filter @core/renderer samples
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: {name: anh-khac, path: core/renderer/.samples-failed, include-hidden-files: true, if-no-files-found: ignore}
