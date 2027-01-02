@@ -48,6 +48,8 @@ def settings() -> Iterator[Settings]:
         # Không đợi ghi xuống đĩa cho nhanh; khóa và giao dịch vẫn như thật.
         db.execute(f"ALTER DATABASE {TEST_DB} SET synchronous_commit = off")
     os.environ["LECTURE_DATABASE_URL"] = URL.render_as_string(hide_password=False)
+    # Test không bao giờ được gọi model thật.
+    os.environ.pop("LECTURE_AI_KEY", None)
     migrate()
     yield Settings()
 

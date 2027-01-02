@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Máy chủ của core"
 requires-python = ">=3.13"
 dependencies = [
+  "httpx2>=2.18",
   "lecture-contract",
   "alembic>=1.20",
   "argon2-cffi>=25.1",
@@ -20,7 +21,7 @@ dependencies = [
 lecture-core = "lecture_core.cli:main"
 
 [dependency-groups]
-dev = ["httpx2>=2.18", "moto[s3,server]>=5.2", "mypy>=2.5", "pkg-sample", "pytest>=9.2", "ruff>=0.17"]
+dev = ["moto[s3,server]>=5.2", "mypy>=2.5", "pkg-sample", "pytest>=9.2", "ruff>=0.17"]
 
 [tool.uv.sources]
 lecture-contract = { path = "../contract", editable = true }

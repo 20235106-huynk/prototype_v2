@@ -62,13 +62,13 @@ def test_cau_hinh_that_phai_dat_du(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("LECTURE_WEB_ORIGIN", raising=False)
     with pytest.raises(SystemExit) as missing:
         load_settings()
-    for name in ("WEB_ORIGIN", "WEB_PACKAGES_FILE", "S3_BUCKET", "S3_SECRET_KEY"):
+    for name in ("WEB_ORIGIN", "WEB_PACKAGES_FILE", "S3_BUCKET", "S3_SECRET_KEY", "AI_KEY"):
         assert f"LECTURE_{name}" in str(missing.value)
     monkeypatch.setenv("LECTURE_DATABASE_URL", "postgresql://bi-mat")
     monkeypatch.setenv("LECTURE_WEB_ORIGIN", "http://example.com")
     monkeypatch.setenv("LECTURE_WEB_PACKAGES_FILE", "packages.json")
-    for name in ("ENDPOINT", "BUCKET", "ACCESS_KEY", "SECRET_KEY"):
-        monkeypatch.setenv(f"LECTURE_S3_{name}", "bi-mat")
+    for name in ("S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY", "S3_SECRET_KEY", "AI_KEY"):
+        monkeypatch.setenv(f"LECTURE_{name}", "bi-mat")
     with pytest.raises(SystemExit) as error:
         load_settings()
     assert "https://" in str(error.value)

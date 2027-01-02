@@ -31,4 +31,6 @@ Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --na
 
 File tải lên nằm ở `core/api/.data/files`. Muốn dùng kho S3 thì đặt đủ `LECTURE_S3_ENDPOINT`, `LECTURE_S3_BUCKET`, `LECTURE_S3_ACCESS_KEY` và `LECTURE_S3_SECRET_KEY`.
 
+Chưa đặt `LECTURE_AI_KEY` thì mọi lời gọi AI dùng bản giả, không tốn tiền. Đặt khóa là gọi model thật.
+
 Kiểm kiểu và build web chạy trên GitHub Actions.

@@ -918,6 +918,7 @@ dependencies = [
     { name = "argon2-cffi" },
     { name = "boto3" },
     { name = "fastapi" },
+    { name = "httpx2" },
     { name = "lecture-contract" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
@@ -928,7 +929,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx2" },
     { name = "moto", extra = ["s3", "server"] },
     { name = "mypy" },
     { name = "pkg-sample" },
@@ -942,6 +942,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1" },
     { name = "boto3", specifier = ">=1.45" },
     { name = "fastapi", specifier = ">=0.170" },
+    { name = "httpx2", specifier = ">=2.18" },
     { name = "lecture-contract", editable = "../contract" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3" },
     { name = "pydantic-settings", specifier = ">=2.17" },
@@ -952,7 +953,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx2", specifier = ">=2.18" },
     { name = "moto", extras = ["s3", "server"], specifier = ">=5.2" },
     { name = "mypy", specifier = ">=2.5" },
     { name = "pkg-sample", editable = "../testing/sample" },

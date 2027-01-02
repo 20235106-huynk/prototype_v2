@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from lecture_core.ai.gateway import Ai
 from lecture_core.runs import service
 from lecture_core.runs.models import RunPart
 
@@ -21,6 +22,7 @@ class RunContext:
         lease: int,
         lesson_id: UUID,
         data: BaseModel,
+        ai: Ai,
     ) -> None:
         self._sessions = sessions
         self._lease = lease
@@ -28,6 +30,7 @@ class RunContext:
         self.lesson_id = lesson_id
         # Đầu vào đã kiểm, đúng kiểu `RunKind.input`.
         self.input: Any = data
+        self.ai = ai
 
     def db(self) -> AsyncSession:
         """Phiên ngắn để đọc dữ liệu. Không giữ trong lúc gọi AI."""

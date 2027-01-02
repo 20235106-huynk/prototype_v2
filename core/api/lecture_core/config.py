@@ -1,10 +1,19 @@
 """Cấu hình của core, đọc từ biến môi trường `LECTURE_...`. Khai ở đây, không đọc chỗ khác."""
 
+from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Any, Literal, Self
 
 from lecture_contract import Price
-from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 API_PREFIX = "/api/v1"
@@ -19,6 +28,59 @@ PRICES = {
     "preview_voice": Price(cost=1, free_per_day=30),
 }
 WORKER_SLOTS = {"compose": 3, "read": 3, "video": 1}
+
+type Role = Literal["writer", "checker", "vision", "image", "ocr", "voice"]
+
+
+class ModelConfig(BaseModel):
+    """Model của một vai (spec/core/06, mục 2)."""
+
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    model: str
+    # Để trống thì dùng LECTURE_AI_URL và LECTURE_AI_KEY. Đặt địa chỉ riêng thì phải có khóa riêng.
+    url: str | None = None
+    key: SecretStr | None = None
+    # Nhà cung cấp ép được câu trả lời theo JSON Schema hay chỉ bảo đảm là JSON.
+    json_schema: bool = False
+    # Ở v1 có model viết mãi tới 130.000 token, nên luôn phải có trần.
+    max_output_tokens: int = Field(default=40_000, ge=1)
+    # Tính cho cả lần gọi.
+    timeout_seconds: float = Field(default=240, gt=0)
+    # USD cho một triệu token. Chỉ cần khi nhà cung cấp không trả giá trong `usage.cost`.
+    input_price: Decimal | None = Field(default=None, ge=0)
+    output_price: Decimal | None = Field(default=None, ge=0)
+    # Gửi kèm nguyên vẹn trong mỗi lần gọi.
+    options: dict[str, Any] = {}
+
+    @model_validator(mode="after")
+    def _own_key(self) -> Self:
+        if self.url and not self.key:
+            raise ValueError("có url riêng thì phải có key riêng, để không gửi khóa chung đi")
+        return self
+
+
+def _text_model(temperature: float) -> dict[str, Any]:
+    # require_parameters: OpenRouter chỉ chọn máy chủ hiểu mọi tham số, kể cả phần ép mẫu.
+    options = {
+        "temperature": temperature,
+        "reasoning_effort": "low",
+        "provider": {"require_parameters": True},
+    }
+    return {
+        "model": "deepseek/deepseek-v4.1-flash-1214",
+        "json_schema": True,
+        "options": options,
+    }
+
+
+# Lấy từ v1, dùng tạm. Thẻ F4 đo rồi mới chọn. `ocr` và `voice` chạy trên máy GPU, không ở đây.
+MODELS: dict[str, dict[str, Any]] = {
+    "writer": _text_model(0.4),
+    "checker": _text_model(0),
+    "vision": _text_model(0),
+    "image": {"model": "black-forest-labs/flux.2-klein-4b"},
+}
 S3_FIELDS = ("s3_endpoint", "s3_bucket", "s3_access_key", "s3_secret_key")
 
 
@@ -43,6 +105,13 @@ class Settings(BaseSettings):
     local_files: Path = Path(".data/files")
     # Đủ cho một buổi dạy.
     file_url_seconds: int = Field(default=3 * 60 * 60, ge=60, le=7 * 24 * 60 * 60)
+    # Dịch vụ AI theo chuẩn OpenAI. Không đặt khóa thì mọi vai dùng bản giả, không tốn tiền.
+    ai_url: str = "https://openrouter.ai/api/v1"
+    ai_key: SecretStr | None = Field(default=None, min_length=1)
+    # USD cho một lần chạy. Một bài ở v1 hết khoảng 0,1.
+    run_cost_limit: Decimal = Field(default=Decimal(1), gt=0)
+    # Nhận JSON, chỉ cần ghi vai và trường muốn đổi, ví dụ {"writer": {"model": "..."}}.
+    models: dict[Role, ModelConfig] = Field(default_factory=dict, validate_default=True)
     # Hai bảng dưới nhận JSON và chỉ cần ghi dòng muốn đổi, ví dụ {"slides": {"cost": 8}}.
     prices: dict[str, Price] = PRICES
     worker_slots: dict[Literal["compose", "read", "video"], Annotated[int, Field(ge=1)]] = Field(
@@ -54,6 +123,16 @@ class Settings(BaseSettings):
     def _keep_other_prices(cls, value: dict[str, Price]) -> dict[str, Price]:
         return PRICES | value
 
+    @field_validator("models", mode="before")
+    @classmethod
+    def _keep_other_models(cls, value: dict[str, Any]) -> dict[str, Any]:
+        merged = dict(MODELS)
+        for role, changes in value.items():
+            # Sang nhà cung cấp khác thì tham số mặc định có thể không dùng được, nên bỏ hết.
+            moved = not isinstance(changes, dict) or "url" in changes
+            merged[role] = changes if moved else MODELS.get(role, {}) | changes
+        return merged
+
     @field_validator("worker_slots", mode="before")
     @classmethod
     def _keep_other_slots(cls, value: dict[str, int]) -> dict[str, int]:
@@ -62,7 +141,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _real_values_in_prod(self) -> Self:
         if self.environment == "prod":
-            needed = {"database_url", "web_origin", "web_packages_file", *S3_FIELDS}
+            needed = {"database_url", "web_origin", "web_packages_file", "ai_key", *S3_FIELDS}
             missing = needed - self.model_fields_set
             if missing:
                 names = ", ".join(f"LECTURE_{name.upper()}" for name in sorted(missing))

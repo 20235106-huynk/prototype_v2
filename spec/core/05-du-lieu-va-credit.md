@@ -33,6 +33,7 @@ Không dùng Redis và ARQ như v1. ARQ chỉ còn được bảo trì, và hàn
 | `videos` | Một video | bài, lần chạy, file, mốc từng slide, dấu vết đầu vào |
 | `share_links` | Một link | video hoặc bài, mã ngẫu nhiên, hạn, đã tắt chưa |
 | `files`, `file_refs` | File và chỗ đang dùng | mục 3 |
+| `ai_calls` | Một lần gọi model, kể cả lần hỏng | vai, model, kết quả, số token, thời gian, tiền USD, `run_id` (chỉ là mã) |
 | `login_attempts` | Một lần đăng nhập sai | để giới hạn tần suất |
 
 - Khóa chính là UUID. Giờ lưu theo UTC; ngày của hạn mức tính theo giờ Việt Nam.

@@ -27,7 +27,8 @@ Mọi lời gọi đi qua một cổng, cổng này lo:
 - Lỗi mạng, quá tải, hết giờ: thử lại hai lần, cách nhau tăng dần.
 - Bị cắt giữa chừng vì quá dài là lỗi, không dùng phần dở.
 - Ghi vai, model, số token, thời gian, tiền và lần chạy. Không ghi nội dung tài liệu vào nhật ký.
-- Trần tiền cho mỗi lần chạy. Chạm trần thì dừng, hoàn credit và báo quản trị viên.
+- Trần tiền cho mỗi lần chạy, mặc định 1 USD, tính cả lượt thử trước. Chạm trần thì dừng, hoàn credit và báo quản trị viên. Kiểm trước mỗi lần gọi, nên các phần đang soạn song song có thể vượt trần một ít.
+- Trần số token và giờ hạn cho mỗi lần gọi.
 
 Có bản giả cho mọi vai, trả kết quả cố định, để test và chạy trên máy lập trình.
 
