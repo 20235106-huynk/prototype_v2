@@ -31,7 +31,10 @@ class Slot(StrEnum):
 
 
 class Run(Row):
-    """Một lần chạy. Bảng này cũng là hàng đợi. Thẻ đọc tài liệu sẽ thêm lần chạy gắn với tài liệu."""
+    """Một lần chạy. Bảng này cũng là hàng đợi.
+
+    Thẻ đọc tài liệu sẽ thêm lần chạy gắn với tài liệu.
+    """
 
     __tablename__ = "runs"
     __table_args__ = (
