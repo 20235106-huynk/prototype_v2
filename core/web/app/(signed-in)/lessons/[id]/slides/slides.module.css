@@ -1,0 +1,99 @@
+/* Cột phải nhỏ hơn nội dung được, nếu không slide giữ nguyên bề rộng 1920. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.intro {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.summary {
+  min-height: 44px;
+  padding: var(--space-2) 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outline {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline h2 {
+  margin: 0;
+  font-size: var(--text-large);
+}
+
+.outline p {
+  margin: var(--space-2) 0;
+}
+
+.outline ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.deck {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.slides {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slides button {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.slides button:hover {
+  background: var(--surface);
+}
+
+.slides button[aria-current] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 600;
+}
+
+.stage {
+  border: 1px solid var(--line);
+}
+
+.notes {
+  margin: var(--space-2) 0 0;
+  white-space: pre-wrap;
+}

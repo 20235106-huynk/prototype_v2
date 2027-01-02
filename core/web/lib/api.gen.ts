@@ -93,6 +93,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Lessons */
+        get: operations["list_lessons_api_v1_lessons_get"];
+        put?: never;
+        /**
+         * Create Lesson
+         * @description Thẻ C3 thêm tùy chọn của package; tới lúc đó bài mới nhận giá trị mặc định.
+         */
+        post: operations["create_lesson_api_v1_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/lessons/{lesson_id}": {
         parameters: {
             query?: never;
@@ -196,6 +217,26 @@ export interface paths {
         put?: never;
         /** Open Run */
         post: operations["open_run_api_v1_lessons__lesson_id__runs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Text
+         * @description Chữ dán vào, hoặc chữ của file TXT, MD.
+         */
+        post: operations["add_text_api_v1_materials_text_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -478,6 +519,26 @@ export interface components {
             explanation: string;
         };
         /**
+         * LessonItem
+         * @description Một dòng trong danh sách bài.
+         */
+        LessonItem: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Grade */
+            grade: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * LessonRuns
          * @description Trạng thái lúc này của một bài: các lần chạy chưa xong và số bản của nội dung.
          */
@@ -514,6 +575,7 @@ export interface components {
             id: string;
             /** Lesson Type */
             lesson_type: string | null;
+            material: components["schemas"]["MaterialView"] | null;
             /** Minutes */
             minutes: number | null;
             /** Options */
@@ -537,6 +599,18 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MaterialView */
+        MaterialView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sections */
+            sections: components["schemas"]["Passage"][];
+        };
         /** Me */
         Me: {
             /** Credit Balance */
@@ -551,6 +625,24 @@ export interface components {
             /** Name */
             name: string;
             role: components["schemas"]["Role"];
+        };
+        /** NewLesson */
+        NewLesson: {
+            /** Grade */
+            grade: string;
+            /** Lesson Type */
+            lesson_type: string;
+            /**
+             * Material Id
+             * Format: uuid
+             */
+            material_id: string;
+            /** Minutes */
+            minutes: number;
+            /** Package */
+            package: string;
+            /** Title */
+            title: string;
         };
         /** NumberOption */
         NumberOption: {
@@ -602,13 +694,39 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** Page[LessonItem] */
+        Page_LessonItem_: {
+            /** Items */
+            items: components["schemas"]["LessonItem"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         Part: components["schemas"]["Say"] | components["schemas"]["Clip"] | components["schemas"]["Pause"];
+        /**
+         * Passage
+         * @description Một mục của tài liệu.
+         */
+        Passage: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Title */
+            title: string;
+        };
         /** PasswordInput */
         PasswordInput: {
             /** Current */
             current: string;
             /** New */
             new: string;
+        };
+        /** PastedText */
+        PastedText: {
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
         };
         /** Pause */
         Pause: {
@@ -907,17 +1025,23 @@ export type DeletedSlide = components['schemas']['DeletedSlide'];
 export type FileView = components['schemas']['FileView'];
 export type HttpValidationError = components['schemas']['HTTPValidationError'];
 export type Languages = components['schemas']['Languages'];
+export type LessonItem = components['schemas']['LessonItem'];
 export type LessonRuns = components['schemas']['LessonRuns'];
 export type LessonType = components['schemas']['LessonType'];
 export type LessonView = components['schemas']['LessonView'];
 export type LoginInput = components['schemas']['LoginInput'];
+export type MaterialView = components['schemas']['MaterialView'];
 export type Me = components['schemas']['Me'];
+export type NewLesson = components['schemas']['NewLesson'];
 export type NumberOption = components['schemas']['NumberOption'];
 export type Outline = components['schemas']['Outline'];
 export type OutlineChange = components['schemas']['OutlineChange'];
 export type PackageView = components['schemas']['PackageView'];
+export type PageLessonItem = components['schemas']['Page_LessonItem_'];
 export type Part = components['schemas']['Part'];
+export type Passage = components['schemas']['Passage'];
 export type PasswordInput = components['schemas']['PasswordInput'];
+export type PastedText = components['schemas']['PastedText'];
 export type Pause = components['schemas']['Pause'];
 export type Role = components['schemas']['Role'];
 export type RunError = components['schemas']['RunError'];
@@ -1066,6 +1190,71 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    list_lessons_api_v1_lessons_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_LessonItem_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_lesson_api_v1_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewLesson"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1286,6 +1475,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_text_api_v1_materials_text_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PastedText"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialView"];
                 };
             };
             /** @description Validation Error */

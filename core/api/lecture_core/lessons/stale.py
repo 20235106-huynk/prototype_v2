@@ -14,9 +14,10 @@ def fingerprint(value: Any) -> str:
 
 
 def of_info(lesson: Lesson) -> str:
-    """Thứ mà dàn ý dựa vào. Thẻ C1 và E6 thêm tài liệu, học liệu."""
+    """Thứ mà dàn ý dựa vào. Thẻ C1 và E6 thêm khoảng trang, học liệu."""
     return fingerprint(
         [
+            str(lesson.material_id),
             lesson.title,
             lesson.package,
             lesson.lesson_type,

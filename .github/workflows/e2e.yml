@@ -1,0 +1,48 @@
+# Trình duyệt đi trọn luồng trên bản web thật, AI giả (spec/core/09, mục 1).
+name: e2e
+on:
+  pull_request:
+    paths:
+      - core/**
+      - .github/workflows/e2e.yml
+permissions:
+  contents: read
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: {run: {working-directory: core}}
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      LECTURE_PACKAGES: core/testing/sample
+      LECTURE_DEV_API: http://localhost:8010
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_USER: lecture, POSTGRES_PASSWORD: lecture}
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: {enable-cache: true, cache-dependency-glob: core/api/uv.lock}
+      - uses: pnpm/action-setup@v6.1.1
+        with: {package_json_file: core/package.json}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: pnpm, cache-dependency-path: core/pnpm-lock.yaml}
+      - run: uv sync --locked --project api
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @core/e2e exec playwright-core install --with-deps --only-shell chromium
+      - run: pnpm build
+      - name: Đi trọn luồng
+        run: |
+          pnpm --filter @core/web start > web.log 2>&1 &
+          timeout 60 sh -c 'until curl -sf -o /dev/null localhost:3010/login; do sleep 1; done' || { cat web.log; exit 1; }
+          pnpm --filter @core/e2e e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with: {name: man-hinh-loi, path: core/testing/e2e/.failed, include-hidden-files: true, if-no-files-found: ignore}

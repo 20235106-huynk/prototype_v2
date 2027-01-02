@@ -29,6 +29,7 @@ Trạng thái: bản nháp, chưa duyệt.
 | Lệnh | Việc |
 |---|---|
 | `POST /materials` | Tải một file hoặc nhiều ảnh, trả số trang |
+| `POST /materials/text` | Lưu chữ dán vào hoặc chữ của file TXT, MD; trả các mục đã chia |
 | `GET /materials`, `GET`, `DELETE /materials/{id}` | Danh sách, chi tiết, xóa |
 | `POST /materials/{id}/read` | Đọc khoảng trang; chỉ làm trang chưa đọc hoặc lỗi |
 | `GET /materials/{id}/events` | Kênh tiến độ đọc, trước khi có bài |

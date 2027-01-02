@@ -10,15 +10,17 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from lecture_core.db import Row
 from lecture_core.errors import not_found
+from lecture_core.materials.models import Material
 
 
 class Lesson(Row):
-    """Thẻ C1 thêm tài liệu và khoảng trang."""
+    """Thẻ C1 thêm khoảng trang."""
 
     __tablename__ = "lessons"
 
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"), index=True)
     title: Mapped[str] = mapped_column(server_default=text("''"))
+    material_id: Mapped[UUID | None] = mapped_column(ForeignKey(Material.id), index=True)
     # Bài nháp có thể chưa chọn môn.
     package: Mapped[str | None]
     package_version: Mapped[str | None]

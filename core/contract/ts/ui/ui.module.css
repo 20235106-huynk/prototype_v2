@@ -54,7 +54,7 @@
   font-weight: 600;
 }
 
-.field input {
+.field :is(input, textarea, select) {
   min-height: 44px;
   padding: var(--space-2) 12px;
   border: 1px solid var(--line);
@@ -62,6 +62,10 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
+}
+
+.field textarea {
+  resize: vertical;
 }
 
 .hint {

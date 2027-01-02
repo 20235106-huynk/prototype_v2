@@ -2,12 +2,14 @@
 
 import logging
 from collections.abc import Iterable, Iterator
-from typing import Any
+from typing import Any, Self
 
 from lecture_contract import BlockType, FileRef, Step
 from pydantic import BaseModel, ValidationError
 
 from lecture_core.lessons.content import Block
+from lecture_core.lessons.core_blocks import CORE_BLOCKS
+from lecture_core.packages.registry import Packages
 
 log = logging.getLogger(__name__)
 
@@ -40,6 +42,15 @@ def files_in(value: object) -> Iterator[FileRef]:
 class Blocks:
     def __init__(self, types: Iterable[BlockType[Any]] = ()) -> None:
         self._types = {block.name: block for block in types}
+
+    @classmethod
+    def of(cls, packages: Packages) -> Self:
+        """Khối của core và của mọi package đang chạy."""
+        own = [block for package in packages.on.values() for block in package.blocks]
+        return cls([*CORE_BLOCKS, *own])
+
+    def get(self, name: str) -> BlockType[Any] | None:
+        return self._types.get(name)
 
     def make(self, block_id: str, name: str, v: int, zone: str, data: dict[str, Any]) -> Block:
         """Nâng lên bản mới nhất, kiểm, rồi tính phần máy chủ giữ. Sai thì ném BadBlock."""

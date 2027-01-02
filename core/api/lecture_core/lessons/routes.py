@@ -1,11 +1,14 @@
 from collections.abc import Collection, Iterable, Mapping
+from datetime import datetime
 from typing import Annotated, Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Request
 from lecture_contract import Data, Step
+from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from lecture_core.accounts.routes import CurrentUser
 from lecture_core.config import Settings
@@ -19,6 +22,10 @@ from lecture_core.lessons.blocks import Blocks
 from lecture_core.lessons.content import Layout, Outline, Scene, Speaker
 from lecture_core.lessons.models import Lesson
 from lecture_core.lessons.slides import OpenSlide, open_slide, slide_files
+from lecture_core.materials.models import Material
+from lecture_core.materials.routes import MaterialView, Name
+from lecture_core.packages.registry import Packages
+from lecture_core.pagination import MAX_ITEMS, Limit, Page, fetch_page
 from lecture_core.runs.kinds import RunKinds, get_kinds
 
 router = APIRouter(tags=["lessons"])
@@ -46,6 +53,30 @@ def _get_settings(request: Request) -> Settings:
 
 AllBlocks = Annotated[Blocks, Depends(get_blocks)]
 Kinds = Annotated[RunKinds, Depends(get_kinds)]
+
+
+class NewLesson(Data):
+    material_id: UUID
+    package: str
+    lesson_type: str
+    title: Name
+    grade: str = Field(max_length=50)
+    minutes: int = Field(ge=5, le=300)
+
+
+class LessonItem(Data):
+    """Một dòng trong danh sách bài."""
+
+    id: UUID
+    title: str
+    grade: str
+    created_at: datetime
+
+    @classmethod
+    def of(cls, lesson: Lesson) -> "LessonItem":
+        return cls(
+            id=lesson.id, title=lesson.title, grade=lesson.grade, created_at=lesson.created_at
+        )
 
 
 class BlockView(Data):
@@ -116,6 +147,7 @@ class DeckView(Data):
 class LessonView(Data):
     id: UUID
     title: str
+    material: MaterialView | None
     package: str | None
     lesson_type: str | None
     options: dict[str, Any]
@@ -161,8 +193,50 @@ def _outline(lesson: Lesson) -> tuple[Outline | None, bool]:
     return outline, outline.source != stale.of_info(lesson)
 
 
+@router.post("/lessons", status_code=201)
+async def create_lesson(body: NewLesson, request: Request, db: Db, user: CurrentUser) -> LessonItem:
+    """Thẻ C3 thêm tùy chọn của package; tới lúc đó bài mới nhận giá trị mặc định."""
+    packages: Packages = request.app.state.packages
+    package = packages.on.get(body.package)
+    wrong = None
+    if package is None:
+        wrong = "package"
+    elif body.lesson_type not in {item.id for item in package.manifest.lesson_types}:
+        wrong = "lesson_type"
+    if package is None or wrong:
+        message = "Môn hoặc loại tiết này không dùng được nữa. Bạn tải lại trang rồi chọn lại."
+        details = {"fields": [{"at": ["body", wrong], "type": "unknown"}]}
+        raise ApiError(422, "invalid_input", message, details)
+    material = await db.get(Material, body.material_id)
+    if material is None or material.user_id != user.id:
+        raise not_found()
+    lesson = Lesson(
+        id=uuid4(),
+        user_id=user.id,
+        package_version=package.manifest.version,
+        options={option.id: option.default for option in package.manifest.options},
+        **body.model_dump(),
+    )
+    db.add(lesson)
+    await db.commit()
+    await db.refresh(lesson, ["created_at"])
+    return LessonItem.of(lesson)
+
+
+@router.get("/lessons")
+async def list_lessons(
+    db: Db, user: CurrentUser, cursor: str | None = None, limit: Limit = MAX_ITEMS
+) -> Page[LessonItem]:
+    mine = select(Lesson).where(Lesson.user_id == user.id)
+    # Không đọc các cột nội dung, vì một bộ slide có thể nặng cả MB.
+    light = load_only(Lesson.title, Lesson.grade, Lesson.created_at)
+    lessons, following = await fetch_page(db, mine.options(light), Lesson, cursor, limit)
+    return Page(items=[LessonItem.of(lesson) for lesson in lessons], next_cursor=following)
+
+
 @router.get("/lessons/{lesson_id}")
 async def get_lesson(lesson: OwnLesson, db: Db, blocks: AllBlocks, storage: Files) -> LessonView:
+    material = await db.get(Material, lesson.material_id) if lesson.material_id else None
     outline, outline_stale = _outline(lesson)
     deck, files = None, {}
     if lesson.deck is not None:
@@ -173,6 +247,7 @@ async def get_lesson(lesson: OwnLesson, db: Db, blocks: AllBlocks, storage: File
     return LessonView(
         id=lesson.id,
         title=lesson.title,
+        material=MaterialView.of(material) if material else None,
         package=lesson.package,
         lesson_type=lesson.lesson_type,
         options=lesson.options,
