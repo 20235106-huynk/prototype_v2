@@ -15,6 +15,9 @@ from sqlalchemy import make_url, select
 from sqlalchemy.exc import InterfaceError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from lecture_core.ai.client import ModelClient
+from lecture_core.ai.errors import CostLimit
+from lecture_core.ai.gateway import Ai
 from lecture_core.config import Settings
 from lecture_core.credits.service import wrong_balances
 from lecture_core.runs import service
@@ -72,6 +75,7 @@ class Worker:
         self._kinds = kinds
         self._timing = timing or Timing()
         self._jobs = jobs
+        self._models = ModelClient(settings)
         self._stopping = False
         self._news = asyncio.Event()
 
@@ -99,6 +103,7 @@ class Worker:
             for task in slots + helpers:
                 task.cancel()
             await asyncio.gather(*slots, *helpers, return_exceptions=True)
+            await self._models.close()
 
     def _wake(self) -> None:
         self._news.set()
@@ -149,7 +154,9 @@ class Worker:
 
     async def _work(self, kind: RunKind, run: Run) -> RunResult:
         data = kind.input.model_validate(run.input)
-        return await kind.work(RunContext(self._sessions, run.id, run.lease, run.lesson_id, data))
+        ai = Ai(self._settings, self._models, self._sessions, run.id)
+        context = RunContext(self._sessions, run.id, run.lease, run.lesson_id, data, ai)
+        return await kind.work(context)
 
     async def _settle(self, kind: RunKind, run: Run, work: asyncio.Task[RunResult]) -> None:
         try:
@@ -160,6 +167,8 @@ class Worker:
         except (TemporaryError, OperationalError, InterfaceError) as error:
             log.warning("Lần chạy %s (%s) lỗi tạm thời: %s", run.id, run.kind, describe(error))
             await self._fail(run, service.CRASHED, retry=True)
+        except CostLimit:
+            await self._fail(run, service.TOO_COSTLY, retry=False)
         except (Exception, asyncio.CancelledError) as error:
             if isinstance(error, asyncio.CancelledError) and not work.cancelled():
                 raise  # worker đang tắt, không phải việc tự hủy

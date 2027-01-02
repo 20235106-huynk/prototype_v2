@@ -80,7 +80,7 @@ Mỗi hàm nhận một `ctx`:
 |---|---|
 | `ctx.lesson` | Thông tin bài, loại tiết, tùy chọn |
 | `ctx.material` | Mục, trang, ảnh trang, hình; cắt thêm một vùng; đăng ký nguồn trích dẫn mới từ ảnh trang hoặc từ học liệu đã xử lý, ví dụ lời của file nghe |
-| `ctx.ai` | Gọi model chữ và model xem ảnh, trả kết quả theo mẫu; core đo chi phí và thử lại |
+| `ctx.ai` | Gọi model chữ và model xem ảnh, trả kết quả theo mẫu; core đo chi phí và thử lại. Lời gọi nào cũng kèm một câu trả lời mẫu để bản giả dùng |
 | `ctx.files` | Lưu và đọc file của package |
 | `ctx.db` | Đọc bảng của package; ghi bằng giao dịch ngắn, không mở giao dịch trong lúc chờ AI |
 | `ctx.progress` | Báo tiến độ; ném lỗi khi lần chạy đã bị hủy |

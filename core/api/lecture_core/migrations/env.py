@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import create_engine, text
 
 from lecture_core.accounts import models as _accounts  # noqa: F401
+from lecture_core.ai import models as _ai  # noqa: F401
 from lecture_core.config import load_settings
 from lecture_core.credits import models as _credits  # noqa: F401
 from lecture_core.db import Base

@@ -49,6 +49,10 @@ class Failure:
 
 CRASHED = Failure("internal_error", "Hệ thống gặp lỗi nên việc này chưa xong. Bạn thử lại sau.")
 TOO_LONG = Failure("took_too_long", "Việc này chạy quá lâu nên đã dừng. Bạn thử lại sau.")
+TOO_COSTLY = Failure(
+    "cost_limit",
+    "Việc này tốn hơn mức cho phép nên đã dừng. Bạn thử chọn ít trang hơn.",
+)
 NO_KIND = Failure("package_unavailable", "Môn của bài đang tắt nên việc này không chạy được.")
 
 
