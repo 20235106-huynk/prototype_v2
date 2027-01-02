@@ -1,0 +1,19 @@
+[project]
+name = "pkg-sample"
+version = "0.1.0"
+description = "Package giả để thử hợp đồng"
+requires-python = ">=3.13"
+dependencies = ["lecture-contract", "pydantic>=2.14"]
+
+[project.entry-points."lecture_core.packages"]
+sample = "pkg_sample:PACKAGE"
+
+[tool.uv.sources]
+lecture-contract = { path = "../../contract", editable = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend/pkg_sample"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

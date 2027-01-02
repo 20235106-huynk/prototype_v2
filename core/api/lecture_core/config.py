@@ -1,16 +1,11 @@
 """Cấu hình của core, đọc từ biến môi trường `LECTURE_...`. Khai ở đây, không đọc chỗ khác."""
 
+from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator
+from lecture_contract import Price
+from pydantic import Field, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
-
-
-class Price(BaseModel, frozen=True):
-    cost: int = Field(ge=0)
-    # Số lượt mỗi ngày không mất credit.
-    free_per_day: int = Field(default=0, ge=0)
-
 
 # Mức phí ở spec/core/01, mục 5. Số lượt miễn phí lấy từ v1.
 PRICES = {
@@ -34,6 +29,8 @@ class Settings(BaseSettings):
     # Địa chỉ giáo viên gõ trên trình duyệt, không có dấu / ở cuối.
     web_origin: str = "http://localhost:3010"
     session_days: int = 30
+    # File generated/packages.json của bản web đang chạy, để so với package cài ở máy chủ.
+    web_packages_file: Path | None = None
     # Hai bảng dưới nhận JSON và chỉ cần ghi dòng muốn đổi, ví dụ {"slides": {"cost": 8}}.
     prices: dict[str, Price] = PRICES
     worker_slots: dict[Literal["compose", "read", "video"], Annotated[int, Field(ge=1)]] = Field(
@@ -53,7 +50,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _real_values_in_prod(self) -> Self:
         if self.environment == "prod":
-            missing = {"database_url", "web_origin"} - self.model_fields_set
+            missing = {"database_url", "web_origin", "web_packages_file"} - self.model_fields_set
             if missing:
                 names = ", ".join(f"LECTURE_{name.upper()}" for name in sorted(missing))
                 raise ValueError(f"chưa đặt {names}")

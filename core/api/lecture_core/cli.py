@@ -21,6 +21,7 @@ from lecture_core.credits.models import EntryKind
 from lecture_core.credits.service import change_balance
 from lecture_core.db import create_engine, create_sessions
 from lecture_core.errors import ApiError
+from lecture_core.packages.registry import load_packages, read_web_packages
 from lecture_core.runs.kinds import RunKinds
 from lecture_core.runs.worker import Worker
 
@@ -85,6 +86,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="lecture-core")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("migrate", help="Đưa cơ sở dữ liệu lên bản mới nhất")
+    commands.add_parser("packages", help="Xem package nào đang chạy, package nào bị tắt")
     commands.add_parser("worker", help="Chạy các việc nền")
     create = commands.add_parser("create-user", help="Tạo tài khoản")
     create.add_argument("--name", required=True, help="Tên hiện trên màn hình")
@@ -103,6 +105,13 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "migrate":
         migrate()
+        return
+    if args.command == "packages":
+        packages = load_packages(web=read_web_packages(load_settings().web_packages_file))
+        for name, package in packages.on.items():
+            print(f"{name} {package.manifest.version}: đang chạy")
+        for name, reason in packages.off.items():
+            print(f"{name}: tắt, {reason}")
         return
     if args.command == "worker":
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

@@ -383,6 +383,7 @@ requires-dist = [
 dev = [
     { name = "httpx2", specifier = ">=2.18" },
     { name = "mypy", specifier = ">=2.5" },
+    { name = "pkg-sample", editable = "../core/testing/sample" },
     { name = "pytest", specifier = ">=9.2" },
     { name = "ruff", specifier = ">=0.17" },
 ]

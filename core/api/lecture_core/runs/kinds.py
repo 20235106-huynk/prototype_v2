@@ -6,10 +6,10 @@ from datetime import timedelta
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
+from lecture_contract import Price
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from lecture_core.config import Price
 from lecture_core.lessons.models import Lesson
 from lecture_core.runs.models import Run, Slot
 

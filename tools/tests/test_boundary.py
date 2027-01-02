@@ -126,3 +126,9 @@ def test_deploy_co_them_thu_vien_rieng_thi_duoc(repo: Path) -> None:
         UV_LOCK.format("2.0") + '[[package]]\nname = "them"\nversion = "1"\n',
     )
     assert boundary.check(repo) == []
+
+
+def test_danh_sach_package_do_buoc_build_sinh_ra_thi_bo_qua(repo: Path) -> None:
+    text = 'import x from "../../../packages/mau_thu/frontend/index";\n'
+    write(repo, "core/web/generated/packages.ts", text)
+    assert boundary.check(repo) == []

@@ -6,6 +6,7 @@ Mỗi môn một thư mục, tên thư mục là mã của package. Giai đoạn
 |---|---|
 | Module Python | `backend/pkg_<mã>/` |
 | Tên trong `package.json` | `@pkg/<mã>` |
+| Phần web | `frontend/index.tsx`, xuất mặc định `definePackage(...)` |
 | Được import | Hợp đồng (`lecture_contract`, `@core/contract`), chính nó, thư viện nó tự khai báo |
 
 Thư viện Python có tên import khác tên cài đặt thì ghi thêm vào `pyproject.toml` của package:

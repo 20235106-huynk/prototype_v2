@@ -18,10 +18,12 @@ dependencies = [
 lecture-core = "lecture_core.cli:main"
 
 [dependency-groups]
-dev = ["httpx2>=2.18", "mypy>=2.5", "pytest>=9.2", "ruff>=0.17"]
+dev = ["httpx2>=2.18", "mypy>=2.5", "pkg-sample", "pytest>=9.2", "ruff>=0.17"]
 
 [tool.uv.sources]
 lecture-contract = { path = "../contract", editable = true }
+# Package giả chỉ có lúc phát triển và chạy test.
+pkg-sample = { path = "../testing/sample", editable = true }
 
 [build-system]
 requires = ["hatchling"]

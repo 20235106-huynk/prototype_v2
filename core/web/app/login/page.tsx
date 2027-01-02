@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { ApiError, callApi, type Me } from "../../lib/api";
+import { ApiError, callApi } from "../../lib/api";
+import type { Me } from "../../lib/api.gen";
 import styles from "./login.module.css";
 
 export default function LoginPage() {

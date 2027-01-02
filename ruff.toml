@@ -6,4 +6,5 @@ extend-exclude = ["trials"]
 [lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 # Chú thích tiếng Việt có những ký tự bị báo nhầm là dễ lẫn.
-ignore = ["RUF001", "RUF002", "RUF003"]
+# RUF012: Pydantic tự chép giá trị mặc định cho từng đối tượng.
+ignore = ["RUF001", "RUF002", "RUF003", "RUF012"]

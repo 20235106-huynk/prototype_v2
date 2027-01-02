@@ -27,7 +27,12 @@ CAMEL_HUMP = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 def files_in(folder: Path) -> Iterator[Path]:
     for path in sorted(folder.rglob("*")):
-        if path.is_file() and not SKIP_DIRS.intersection(path.relative_to(folder).parts):
+        if (
+            path.is_file()
+            and not SKIP_DIRS.intersection(path.relative_to(folder).parts)
+            # Bước build web sinh ra, không nằm trong Git. Đây là chỗ duy nhất nối hai bên.
+            and path.parent.parts[-3:] != ("core", "web", "generated")
+        ):
             yield path
 
 

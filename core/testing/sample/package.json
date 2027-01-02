@@ -1,0 +1,10 @@
+{
+  "name": "@pkg/sample",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "@core/contract": "workspace:*" },
+  "peerDependencies": { "react": "^19" },
+  "devDependencies": { "@types/react": "^19.3.4", "typescript": "^5.9.3" }
+}
