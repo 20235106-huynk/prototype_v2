@@ -9,6 +9,8 @@ export type SlideProblem = {
     | "small_text"
     // Chữ nằm ngoài `Text` và `Raster`, nên không có trong file PowerPoint.
     | "not_drawn"
+    // Không tải được hình.
+    | "missing_file"
     // Khối vẽ một bước mà máy chủ không biết.
     | "unknown_step"
     // Khối chỉ hiện được bản chữ.
@@ -44,6 +46,9 @@ export function checkSlide(slide: HTMLElement): SlideProblem[] {
 
   for (const zone of slide.querySelectorAll<HTMLElement>("[data-zone]")) {
     for (const box of overflowing(zone)) report("overflow", box, box.textContent ?? "");
+  }
+  for (const image of slide.querySelectorAll<HTMLImageElement>('img[data-draw="picture"]')) {
+    if (image.complete && !image.naturalWidth) report("missing_file", image, image.alt);
   }
   for (const box of slide.querySelectorAll("[data-plain]")) {
     report("plain", box, box.textContent ?? "");

@@ -122,3 +122,6 @@ core/web/generated/
 
 # File của máy lập trình khi không dùng S3
 .data/
+
+# Ảnh slide mẫu khác với bản đã duyệt
+core/renderer/.samples-failed/

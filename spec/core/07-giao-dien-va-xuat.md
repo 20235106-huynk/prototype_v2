@@ -58,10 +58,12 @@ Một bản vẽ dùng cho màn hình, video và PowerPoint. Renderer là dịch
 
 | Việc | Vào | Ra |
 |---|---|---|
-| Đo | Một hoặc nhiều slide | Vị trí từng thành phần ở từng bước, chỗ tràn chữ, ảnh của phần `Raster` |
+| Đo | Một hoặc nhiều slide | Vị trí từng thành phần và bước làm nó hiện ra, các lỗi vẽ, ảnh của phần `Raster` và nút âm thanh |
 | Ảnh slide | Một slide, một bước | PNG |
 
-Mỗi lúc chỉ làm một số ít slide, việc đến sau xếp hàng; việc đo lúc giáo viên đang chờ được ưu tiên hơn video.
+Mỗi lúc chỉ làm một số ít slide, việc đến sau xếp hàng; việc đo lúc giáo viên đang chờ được ưu tiên hơn video. Mỗi yêu cầu kèm khóa bí mật.
+
+Trang nội bộ `/render` là trang trống, không tự lấy dữ liệu: renderer đưa slide vào, nên ai mở cũng không thấy gì. Hai lần vẽ cùng một slide cho ảnh giống hệt. Lỗi vẽ gồm: tràn chữ, ký hiệu không có phông, chữ nhỏ hơn 28 px, chữ nằm ngoài thành phần vẽ, hình không tải được, bước máy chủ không biết, khối chỉ còn bản chữ.
 
 **Phông chữ.** Máy của giáo viên không có phông lạ, PowerPoint sẽ thay phông và chữ lệch khung. Vì vậy slide vẽ bằng **Arimo**, có bề rộng chữ trùng với Arial, và file PowerPoint ghi phông **Arial**. Ký hiệu không có trong Arimo, ví dụ ∈ ⊂ ⇒, dùng phông phụ STIX Two Math; trong PowerPoint các ký hiệu đó ghi phông Cambria Math; thử thấy lệch hoặc thiếu trên macOS thì xuất thành ảnh. Ký hiệu không phông nào có, kể cả biểu tượng cảm xúc, thì bị báo lúc soạn.
 

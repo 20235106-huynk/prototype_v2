@@ -1,0 +1,5 @@
+{
+  "name": "@core/testing",
+  "private": true,
+  "type": "module"
+}
