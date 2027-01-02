@@ -139,7 +139,9 @@ Loại khóa này không chặn việc thêm dòng trỏ tới bài hay người
 
 - Phiên nằm trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`. Web và API chung một tên miền nên kênh tiến độ cũng dùng cookie này, không phải đưa mã đăng nhập lên đường dẫn như v1.
 - Lệnh thay đổi dữ liệu phải có `Origin` đúng tên miền.
-- Đổi mật khẩu hoặc khóa tài khoản thì xóa mọi phiên.
+- Phiên hết hạn sau 30 ngày. Cơ sở dữ liệu chỉ giữ mã băm của phiên.
+- Mật khẩu dài từ 10 ký tự.
+- Đổi mật khẩu hoặc khóa tài khoản thì xóa mọi phiên, kể cả phiên đang dùng.
 - Quản trị viên tạo tài khoản và cấp credit. Bản đầu không mở tự đăng ký.
 
 ## 8. Xóa

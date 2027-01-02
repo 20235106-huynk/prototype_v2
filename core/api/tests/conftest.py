@@ -1,0 +1,106 @@
+"""Test chạy với PostgreSQL thật: `docker compose -f compose.dev.yaml up -d --wait`."""
+
+import os
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+
+import httpx2
+import psycopg
+import pytest
+from fastapi import FastAPI
+from lecture_core.accounts import service
+from lecture_core.accounts.models import Role, User
+from lecture_core.app import create_app
+from lecture_core.cli import migrate
+from lecture_core.config import Settings
+from lecture_core.db import Base
+from sqlalchemy import make_url
+from sqlalchemy.ext.asyncio import AsyncSession
+
+ORIGIN = "http://localhost:3010"
+PASSWORD = "mat-khau-dung"
+# Chỉ lấy máy chủ từ biến môi trường. Tên cơ sở dữ liệu cố định, vì test xóa sạch mọi bảng.
+TEST_DB = "lecture_test"
+URL = make_url(os.environ.get("LECTURE_DATABASE_URL") or Settings().database_url).set(
+    database=TEST_DB
+)
+
+
+def connect(database: str) -> psycopg.Connection:
+    dsn = URL.set(drivername="postgresql", database=database)
+    return psycopg.connect(
+        dsn.render_as_string(hide_password=False), autocommit=True, connect_timeout=5
+    )
+
+
+@pytest.fixture(scope="session")
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+@pytest.fixture(scope="session")
+def settings() -> Iterator[Settings]:
+    with connect("postgres") as db:
+        db.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
+        db.execute(f"CREATE DATABASE {TEST_DB}")
+    os.environ["LECTURE_DATABASE_URL"] = URL.render_as_string(hide_password=False)
+    migrate()
+    yield Settings()
+
+
+@pytest.fixture
+def clean_db(settings: Settings) -> Settings:
+    tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
+    with connect(TEST_DB) as db:
+        db.execute(f"TRUNCATE {tables}".encode())
+    return settings
+
+
+@pytest.fixture
+async def app(clean_db: Settings) -> AsyncIterator[FastAPI]:
+    app = create_app(clean_db)
+    async with app.router.lifespan_context(app):
+        yield app
+
+
+@pytest.fixture
+async def db(app: FastAPI) -> AsyncIterator[AsyncSession]:
+    async with app.state.sessions() as db:
+        yield db
+
+
+type NewClient = Callable[..., httpx2.AsyncClient]
+
+
+@pytest.fixture
+async def new_client(app: FastAPI) -> AsyncIterator[NewClient]:
+    """Mỗi lần gọi là một trình duyệt mới, có cookie riêng."""
+    clients = []
+
+    def make(host: str = "10.0.0.1", origin: str | None = ORIGIN) -> httpx2.AsyncClient:
+        client = httpx2.AsyncClient(
+            transport=httpx2.ASGITransport(app, raise_app_exceptions=False, client=(host, 1)),
+            base_url=f"{ORIGIN}/api/v1/",
+            headers={"origin": origin} if origin else {},
+        )
+        clients.append(client)
+        return client
+
+    yield make
+    for client in clients:
+        await client.aclose()
+
+
+@pytest.fixture
+def client(new_client: NewClient) -> httpx2.AsyncClient:
+    return new_client()
+
+
+type NewUser = Callable[..., Awaitable[User]]
+
+
+@pytest.fixture
+def new_user(db: AsyncSession) -> NewUser:
+    async def make(email: str = "co.lan@example.com", role: Role = Role.TEACHER) -> User:
+        return await service.create_user(db, email, "Cô Lan", PASSWORD, role)
+
+    return make

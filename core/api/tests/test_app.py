@@ -1,8 +1,70 @@
-from fastapi.testclient import TestClient
+import httpx2
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI
 from lecture_core.app import create_app
+from lecture_core.config import Settings, load_settings
+
+from tests.conftest import NewClient
+
+pytestmark = pytest.mark.anyio
 
 
-def test_health() -> None:
-    response = TestClient(create_app()).get("/api/v1/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+async def test_health(client: httpx2.AsyncClient) -> None:
+    response = await client.get("health")
+    assert (response.status_code, response.json()) == (200, {"status": "ok"})
+
+
+async def test_health_khi_mat_co_so_du_lieu() -> None:
+    app = create_app(Settings(database_url="postgresql+psycopg://x:x@127.0.0.1:1/x"))
+    async with httpx2.AsyncClient(transport=httpx2.ASGITransport(app), base_url="http://x") as web:
+        response = await web.get("/api/v1/health")
+    assert (response.status_code, response.json()["code"]) == (503, "service_off")
+
+
+async def test_loi_cung_mot_mau(app: FastAPI, client: httpx2.AsyncClient) -> None:
+    @app.get("/api/v1/hong")
+    def crash() -> None:
+        raise RuntimeError("chi tiết nội bộ")
+
+    for path, status, code in [
+        ("khong-co", 404, "not_found"),
+        ("auth/login", 405, "bad_request"),
+        ("hong", 500, "internal_error"),
+    ]:
+        response = await client.get(path)
+        assert response.status_code == status
+        assert response.json().keys() == {"code", "message", "details"}
+        assert response.json()["code"] == code
+        assert "nội bộ" not in response.text
+
+
+@pytest.mark.parametrize("origin", [None, "null", "https://trang-khac.example"])
+async def test_lenh_ghi_phai_tu_trang_cua_he_thong(
+    new_client: NewClient, origin: str | None
+) -> None:
+    client = new_client(origin=origin)
+    response = await client.post("auth/logout")
+    assert (response.status_code, response.json()["code"]) == (403, "bad_origin")
+    assert (await client.get("health")).status_code == 200
+
+
+def test_bang_trong_code_khop_migration(settings: Settings) -> None:
+    config = Config()
+    config.set_main_option("script_location", "lecture_core:migrations")
+    command.check(config)
+
+
+def test_cau_hinh_that_phai_dat_du(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LECTURE_ENVIRONMENT", "prod")
+    monkeypatch.delenv("LECTURE_DATABASE_URL", raising=False)
+    monkeypatch.delenv("LECTURE_WEB_ORIGIN", raising=False)
+    with pytest.raises(SystemExit, match="LECTURE_DATABASE_URL, LECTURE_WEB_ORIGIN"):
+        load_settings()
+    monkeypatch.setenv("LECTURE_DATABASE_URL", "postgresql://bi-mat")
+    monkeypatch.setenv("LECTURE_WEB_ORIGIN", "http://example.com")
+    with pytest.raises(SystemExit) as error:
+        load_settings()
+    assert "https://" in str(error.value)
+    assert "bi-mat" not in str(error.value)
