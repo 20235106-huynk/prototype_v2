@@ -6,6 +6,7 @@ from datetime import timedelta
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
 
+from fastapi import Request
 from lecture_contract import Price
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,6 +36,21 @@ class RunResult:
 
 
 @dataclass(frozen=True)
+class Locks:
+    """Phần bài mà giáo viên chưa đổi được trong lúc việc chạy (spec/core/05, mục 4)."""
+
+    # Dàn ý và cả bộ slide. Bật thì hai dòng dưới không còn ý nghĩa.
+    everything: bool = False
+    # Mã các slide không được sửa, xóa hay khôi phục.
+    slides: frozenset[str] = frozenset()
+    # Mã các slide chỉ khóa phần cảnh.
+    scenes: frozenset[str] = frozenset()
+
+
+LOCK_ALL = Locks(everything=True)
+
+
+@dataclass(frozen=True)
 class RunKind:
     name: str
     slot: Slot
@@ -49,6 +65,8 @@ class RunKind:
     save: Callable[[AsyncSession, Lesson, Run, Any], Awaitable[None]] | None = None
     # Ném ApiError khi bài chưa đủ điều kiện để mở việc này.
     check: Callable[[AsyncSession, Lesson, Any], Awaitable[None]] | None = None
+    # Chỉ xét với việc ghi vào nội dung bài (`Slot.CONTENT`).
+    locks: Callable[[Any], Locks] = lambda _: LOCK_ALL
     # Dịch vụ GPU phải đang bật thì mới mở được việc này.
     needs: frozenset[Service] = frozenset()
     # Số lần tính giá, ví dụ số hình cần tạo.
@@ -71,3 +89,8 @@ class RunKinds(Mapping[str, RunKind]):
 
     def __len__(self) -> int:
         return len(self._kinds)
+
+
+def get_kinds(request: Request) -> RunKinds:
+    kinds: RunKinds = request.app.state.run_kinds
+    return kinds

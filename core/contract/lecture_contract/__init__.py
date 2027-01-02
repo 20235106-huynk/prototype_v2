@@ -1,5 +1,6 @@
 """Hợp đồng: phần công khai duy nhất của core mà package được gọi."""
 
+from lecture_contract.blocks import BlockType, FileRef, Step
 from lecture_contract.data import Data
 from lecture_contract.errors import RunStopped, TemporaryError
 from lecture_contract.manifest import (
@@ -16,7 +17,7 @@ from lecture_contract.manifest import (
     Setting,
     ToggleOption,
 )
-from lecture_contract.package import BlockType, Package
+from lecture_contract.package import Package
 
 # Package viết theo phiên bản khác thì bị tắt (spec/core/03, mục 10).
 CONTRACT_VERSION = 1
@@ -28,6 +29,7 @@ __all__ = [
     "Choice",
     "ChoiceOption",
     "Data",
+    "FileRef",
     "Languages",
     "LessonType",
     "Manifest",
@@ -38,6 +40,7 @@ __all__ = [
     "RunSpec",
     "RunStopped",
     "Setting",
+    "Step",
     "TemporaryError",
     "ToggleOption",
 ]

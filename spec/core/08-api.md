@@ -43,7 +43,7 @@ Trạng thái: bản nháp, chưa duyệt.
 | `GET /lessons/{id}/costs` | Giá, lượt miễn phí còn lại và lý do chưa bấm được (`unavailable`) của mọi việc; với video thì kèm cảnh báo của `check_video` |
 | `POST /lessons/{id}/supplies`, `DELETE .../supplies/{sid}` | Thêm, bỏ học liệu |
 | `PATCH /lessons/{id}/sources/{code}` | Sửa chữ hoặc xác nhận đã soát một nguồn thêm |
-| `PUT /lessons/{id}/outline` | Lưu dàn ý |
+| `PUT /lessons/{id}/outline` | Lưu dàn ý: `{rev, sections}`; chưa có dàn ý thì `rev` là null |
 | `PATCH /lessons/{id}/deck` | Lưu slide đã đổi, mục 3 |
 | `POST /lessons/{id}/deck/restore` | Đổi chỗ với bộ slide trước |
 | `POST /lessons/{id}/slides/{sid}/restore` | Đổi chỗ với bản trước của slide |
@@ -88,9 +88,10 @@ Một đường dẫn cho mọi loại lần chạy, kể cả của package. `i
 }
 ```
 
-- Cả yêu cầu thành công hoặc không lưu gì.
-- Slide có `rev` cũ hơn máy chủ: `409 version_conflict` kèm mã và bản mới của slide đó.
-- `order` là danh sách đủ các mã sau khi sắp xếp; thiếu hoặc thừa mã thì `409`.
+- Gửi cả slide, không gửi riêng trường vừa đổi. Chỉ `scene` được bỏ trống, nghĩa là giữ cảnh cũ.
+- Cả yêu cầu thành công hoặc không lưu gì. Sai thì `invalid_input` kèm mọi chỗ sai.
+- Slide có `rev` cũ hơn máy chủ: `409 version_conflict` kèm mã và bản mới của slide đó (null nếu đã bị xóa) và thứ tự hiện tại.
+- `order` là danh sách đủ các mã sau khi sắp xếp; thiếu hoặc thừa mã thì `409`. `after` là null thì thêm lên đầu.
 - Trả về `content_version` mới, các slide đã đổi kèm bản chữ, bước, dấu vết và chỗ cần xem.
 - Sửa, xóa hoặc khôi phục phần đang được AI làm: `409 content_locked`.
 

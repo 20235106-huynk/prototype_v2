@@ -188,7 +188,7 @@ async def test_bai_cua_nguoi_khac(browser: Browser, new_user: NewUser) -> None:
 
 async def test_khung_bai_va_gia(browser: Browser) -> None:
     lesson = (await browser.client.get(browser.path)).json()
-    assert (lesson["title"], lesson["has_slides"]) == ("Bài thử", False)
+    assert (lesson["title"], lesson["deck"]) == ("Bài thử", None)
     listed = (await browser.client.get(f"{browser.path}/costs")).json()
     costs = {item["kind"]: item for item in listed}
     write = {"kind": "write", "cost": 10, "free_left": 0, "unavailable": None}

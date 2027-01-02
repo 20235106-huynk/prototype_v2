@@ -19,7 +19,7 @@ from lecture_core.credits import service as credits
 from lecture_core.errors import ApiError, not_found, too_many_requests
 from lecture_core.gpu.machine import Service
 from lecture_core.gpu.watch import service_off
-from lecture_core.lessons.models import Lesson
+from lecture_core.lessons.models import Lesson, lock_own_lesson
 from lecture_core.runs.kinds import RunKind, RunKinds, RunResult
 from lecture_core.runs.models import ACTIVE, Run, RunStatus, Slot
 
@@ -113,12 +113,7 @@ async def open_run(
 
     `ready` là các dịch vụ GPU đang bật.
     """
-    query = select(Lesson).where(Lesson.id == lesson_id, Lesson.user_id == user_id)
-    lesson = await db.scalar(
-        query.with_for_update(key_share=True).execution_options(populate_existing=True)
-    )
-    if lesson is None:
-        raise not_found()
+    lesson = await lock_own_lesson(db, user_id, lesson_id)
 
     same_request = Run.user_id == user_id, Run.request_id == request_id
     if old := await db.scalar(select(Run).where(*same_request)):

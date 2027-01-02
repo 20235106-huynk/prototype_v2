@@ -20,18 +20,13 @@ from lecture_core.lessons.models import Lesson
 from lecture_core.lessons.routes import OwnLesson
 from lecture_core.runs import service
 from lecture_core.runs.channel import RunChannel
-from lecture_core.runs.kinds import RunKinds
+from lecture_core.runs.kinds import RunKinds, get_kinds
 from lecture_core.runs.models import ACTIVE, Run, RunStatus
 
 router = APIRouter(tags=["runs"])
 
 # Kênh mở lâu hơn thế này thì đóng; trình duyệt tự mở lại và được kiểm đăng nhập lần nữa.
 CHANNEL_SECONDS = 30 * 60
-
-
-def get_kinds(request: Request) -> RunKinds:
-    kinds: RunKinds = request.app.state.run_kinds
-    return kinds
 
 
 def get_ready(request: Request) -> frozenset[Service]:

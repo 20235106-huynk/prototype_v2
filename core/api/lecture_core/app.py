@@ -18,6 +18,7 @@ from lecture_core.files.routes import router as files_router
 from lecture_core.files.service import storage_off
 from lecture_core.files.storage import LocalStorage, StorageError, create_storage
 from lecture_core.gpu.watch import GpuWatch
+from lecture_core.lessons.blocks import Blocks
 from lecture_core.lessons.routes import router as lessons_router
 from lecture_core.origin import OriginCheck
 from lecture_core.packages.registry import Packages, load_packages, read_web_packages
@@ -74,6 +75,10 @@ def create_app(
     app.state.settings = settings
     app.state.packages = packages or load_packages(
         web=read_web_packages(settings.web_packages_file)
+    )
+    # Thẻ B2 và C6 thêm khối của core.
+    app.state.blocks = Blocks(
+        block for package in app.state.packages.on.values() for block in package.blocks
     )
     # Các thẻ sau đưa loại việc của core và của package vào đây.
     app.state.run_kinds = run_kinds or RunKinds()

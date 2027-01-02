@@ -127,6 +127,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lessons/{lesson_id}/deck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Save Deck */
+        patch: operations["save_deck_api_v1_lessons__lesson_id__deck_patch"];
+        trace?: never;
+    };
     "/api/v1/lessons/{lesson_id}/events": {
         parameters: {
             query?: never;
@@ -140,6 +157,23 @@ export interface paths {
          */
         get: operations["events_api_v1_lessons__lesson_id__events_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{lesson_id}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Outline */
+        put: operations["save_outline_api_v1_lessons__lesson_id__outline_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -277,6 +311,52 @@ export interface components {
             /** Share */
             share: number;
         };
+        /** AddedSlide */
+        AddedSlide: {
+            /** After */
+            after: string | null;
+            slide: components["schemas"]["SlideInput"];
+        };
+        /** BlockInput */
+        BlockInput: {
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /** Type */
+            type: string;
+            /** V */
+            v: number;
+            /** Zone */
+            zone: string;
+        };
+        /** BlockView */
+        BlockView: {
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Id */
+            id: string;
+            /** Readable */
+            readable: boolean;
+            /** Text */
+            text: string;
+            /** Type */
+            type: string;
+            /** V */
+            v: number;
+            /** Zone */
+            zone: string;
+        };
+        /** ChangedSlide */
+        ChangedSlide: {
+            /** Rev */
+            rev: number;
+            slide: components["schemas"]["SlideInput"];
+        };
         /** Choice */
         Choice: {
             /** Id */
@@ -300,6 +380,29 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** Clip */
+        Clip: {
+            /** End */
+            end: number;
+            /**
+             * File
+             * Format: uuid
+             */
+            file: string;
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "clip";
+            /** Start */
+            start: number;
+            /** Step */
+            step: string | null;
+            /** Text */
+            text: string;
+        };
         /** Cost */
         Cost: {
             /** Cost */
@@ -310,6 +413,40 @@ export interface components {
             kind: string;
             /** Unavailable */
             unavailable: string | null;
+        };
+        /** DeckChange */
+        DeckChange: {
+            /**
+             * Added
+             * @default []
+             */
+            added?: components["schemas"]["AddedSlide"][];
+            /**
+             * Changed
+             * @default []
+             */
+            changed?: components["schemas"]["ChangedSlide"][];
+            /**
+             * Deleted
+             * @default []
+             */
+            deleted?: components["schemas"]["DeletedSlide"][];
+            /** Order */
+            order?: string[] | null;
+        };
+        /** DeckView */
+        DeckView: {
+            /** Slides */
+            slides: components["schemas"]["SlideView"][];
+            /** Stale */
+            stale: boolean;
+        };
+        /** DeletedSlide */
+        DeletedSlide: {
+            /** Id */
+            id: string;
+            /** Rev */
+            rev: number;
         };
         /** FileView */
         FileView: {
@@ -359,20 +496,37 @@ export interface components {
             /** Name */
             name: string;
         };
-        /**
-         * LessonView
-         * @description Mới đủ cho khung màn hình. Thẻ B1 thêm phần còn lại.
-         */
+        /** LessonView */
         LessonView: {
             /** Content Version */
             content_version: number;
-            /** Has Slides */
-            has_slides: boolean;
+            deck: components["schemas"]["DeckView"] | null;
+            /** Files */
+            files: {
+                [key: string]: string;
+            };
+            /** Grade */
+            grade: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Lesson Type */
+            lesson_type: string | null;
+            /** Minutes */
+            minutes: number | null;
+            /** Options */
+            options: {
+                [key: string]: unknown;
+            };
+            outline: components["schemas"]["Outline"] | null;
+            /** Outline Stale */
+            outline_stale: boolean;
+            /** Package */
+            package: string | null;
+            /** Speakers */
+            speakers: components["schemas"]["Speaker"][];
             /** Title */
             title: string;
         };
@@ -416,6 +570,22 @@ export interface components {
             /** Minimum */
             minimum: number;
         };
+        /** Outline */
+        Outline: {
+            /** Rev */
+            rev: number;
+            /** Sections */
+            sections: components["schemas"]["Section"][];
+            /** Source */
+            source: string;
+        };
+        /** OutlineChange */
+        OutlineChange: {
+            /** Rev */
+            rev: number | null;
+            /** Sections */
+            sections: components["schemas"]["Section"][];
+        };
         /** PackageView */
         PackageView: {
             /** Blocks */
@@ -432,12 +602,32 @@ export interface components {
             /** Version */
             version: string;
         };
+        Part: components["schemas"]["Say"] | components["schemas"]["Clip"] | components["schemas"]["Pause"];
         /** PasswordInput */
         PasswordInput: {
             /** Current */
             current: string;
             /** New */
             new: string;
+        };
+        /** Pause */
+        Pause: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pause";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "break" | "repeat" | "answer";
+            /** Seconds */
+            seconds: number;
+            /** Step */
+            step: string | null;
         };
         /**
          * Role
@@ -507,6 +697,167 @@ export interface components {
             refunded: number;
             status: components["schemas"]["RunStatus"];
         };
+        /** SavedDeck */
+        SavedDeck: {
+            /** Content Version */
+            content_version: number;
+            /** Files */
+            files: {
+                [key: string]: string;
+            };
+            /** Slides */
+            slides: components["schemas"]["SlideView"][];
+        };
+        /** SavedOutline */
+        SavedOutline: {
+            /** Content Version */
+            content_version: number;
+            outline: components["schemas"]["Outline"];
+            /** Outline Stale */
+            outline_stale: boolean;
+        };
+        /** Say */
+        Say: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "say";
+            /** Pieces */
+            pieces: components["schemas"]["Speech"][];
+            /** Step */
+            step: string | null;
+        };
+        /** Scene */
+        Scene: {
+            /** Needs Review */
+            needs_review: boolean;
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+            /** Source */
+            source: string;
+            /** Steps */
+            steps: string[];
+        };
+        /** SceneInput */
+        SceneInput: {
+            /** Parts */
+            parts: components["schemas"]["Part"][];
+        };
+        /** Section */
+        Section: {
+            /** Activity */
+            activity: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Goals */
+            goals: string[];
+            /** Id */
+            id: string;
+            /** Minutes */
+            minutes: number;
+            /** Name */
+            name: string;
+            /** Sources */
+            sources: string[];
+        };
+        /**
+         * SlideInput
+         * @description Cả slide. Riêng `scene` bỏ trống thì cảnh cũ được giữ, gửi null thì cảnh bị xóa.
+         */
+        SlideInput: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockInput"][];
+            /** Hidden In Video */
+            hidden_in_video: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "opening" | "one" | "two" | "picture" | "summary";
+            /** Notes */
+            notes: string;
+            scene?: components["schemas"]["SceneInput"] | null;
+            /** Section Id */
+            section_id: string | null;
+            /** Title */
+            title: string;
+        };
+        /** SlideView */
+        SlideView: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockView"][];
+            /** Has Previous */
+            has_previous: boolean;
+            /** Hidden In Video */
+            hidden_in_video: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Layout
+             * @enum {string}
+             */
+            layout: "opening" | "one" | "two" | "picture" | "summary";
+            /** Notes */
+            notes: string;
+            /** Rev */
+            rev: number;
+            scene: components["schemas"]["Scene"] | null;
+            /** Scene Stale */
+            scene_stale: boolean;
+            /** Section Id */
+            section_id: string | null;
+            /** Steps */
+            steps: components["schemas"]["Step"][];
+            /** Title */
+            title: string;
+            /** Trust */
+            trust: string;
+        };
+        /** Speaker */
+        Speaker: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Voice */
+            voice: string;
+        };
+        /**
+         * Speech
+         * @description Một đoạn của câu: cùng ngôn ngữ, người nói và tốc độ.
+         */
+        Speech: {
+            /** Language */
+            language: string;
+            /** Speaker */
+            speaker: string;
+            /** Speed */
+            speed: number;
+            /** Spoken */
+            spoken: string | null;
+            /** Text */
+            text: string;
+        };
+        /**
+         * Step
+         * @description Một bước hiện, tức một lần bấm khi trình chiếu.
+         */
+        Step: {
+            /**
+             * Answer
+             * @default false
+             */
+            answer: boolean;
+            /** Id */
+            id: string;
+        };
         /** ToggleOption */
         ToggleOption: {
             /** Default */
@@ -542,9 +893,17 @@ export interface components {
     pathItems: never;
 }
 export type Activity = components['schemas']['Activity'];
+export type AddedSlide = components['schemas']['AddedSlide'];
+export type BlockInput = components['schemas']['BlockInput'];
+export type BlockView = components['schemas']['BlockView'];
+export type ChangedSlide = components['schemas']['ChangedSlide'];
 export type Choice = components['schemas']['Choice'];
 export type ChoiceOption = components['schemas']['ChoiceOption'];
+export type Clip = components['schemas']['Clip'];
 export type Cost = components['schemas']['Cost'];
+export type DeckChange = components['schemas']['DeckChange'];
+export type DeckView = components['schemas']['DeckView'];
+export type DeletedSlide = components['schemas']['DeletedSlide'];
 export type FileView = components['schemas']['FileView'];
 export type HttpValidationError = components['schemas']['HTTPValidationError'];
 export type Languages = components['schemas']['Languages'];
@@ -554,13 +913,28 @@ export type LessonView = components['schemas']['LessonView'];
 export type LoginInput = components['schemas']['LoginInput'];
 export type Me = components['schemas']['Me'];
 export type NumberOption = components['schemas']['NumberOption'];
+export type Outline = components['schemas']['Outline'];
+export type OutlineChange = components['schemas']['OutlineChange'];
 export type PackageView = components['schemas']['PackageView'];
+export type Part = components['schemas']['Part'];
 export type PasswordInput = components['schemas']['PasswordInput'];
+export type Pause = components['schemas']['Pause'];
 export type Role = components['schemas']['Role'];
 export type RunError = components['schemas']['RunError'];
 export type RunInput = components['schemas']['RunInput'];
 export type RunStatus = components['schemas']['RunStatus'];
 export type RunView = components['schemas']['RunView'];
+export type SavedDeck = components['schemas']['SavedDeck'];
+export type SavedOutline = components['schemas']['SavedOutline'];
+export type Say = components['schemas']['Say'];
+export type Scene = components['schemas']['Scene'];
+export type SceneInput = components['schemas']['SceneInput'];
+export type Section = components['schemas']['Section'];
+export type SlideInput = components['schemas']['SlideInput'];
+export type SlideView = components['schemas']['SlideView'];
+export type Speaker = components['schemas']['Speaker'];
+export type Speech = components['schemas']['Speech'];
+export type Step = components['schemas']['Step'];
 export type ToggleOption = components['schemas']['ToggleOption'];
 export type ValidationError = components['schemas']['ValidationError'];
 export type $defs = Record<string, never>;
@@ -758,6 +1132,41 @@ export interface operations {
             };
         };
     };
+    save_deck_api_v1_lessons__lesson_id__deck_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeckChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedDeck"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     events_api_v1_lessons__lesson_id__events_get: {
         parameters: {
             query?: never;
@@ -776,6 +1185,41 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_outline_api_v1_lessons__lesson_id__outline_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutlineChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedOutline"];
                 };
             };
             /** @description Validation Error */
