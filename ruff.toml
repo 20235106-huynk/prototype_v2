@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py313"
+# Code thử trước khi viết core, không giữ theo chuẩn này.
+extend-exclude = ["trials"]
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# Chú thích tiếng Việt có những ký tự bị báo nhầm là dễ lẫn.
+ignore = ["RUF001", "RUF002", "RUF003"]

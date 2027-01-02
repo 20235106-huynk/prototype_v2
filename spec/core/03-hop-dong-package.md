@@ -21,6 +21,8 @@ packages/<mã>/
 deploy/              danh sách package được cài, file khóa chung, Docker
 ```
 
+Module Python của package tên là `pkg_<mã>`, tên trong `package.json` là `@pkg/<mã>`; CI dựa vào hai tên này để soát import.
+
 Chỉ `deploy/` biết có những package nào. Thêm một môn là thêm thư mục ở `packages/` và một dòng ở `deploy/`.
 
 ## 2. Core tìm thấy package

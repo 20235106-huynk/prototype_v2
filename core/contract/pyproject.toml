@@ -1,0 +1,10 @@
+[project]
+name = "lecture-contract"
+version = "0.1.0"
+description = "Hợp đồng giữa core và package, phần máy chủ"
+requires-python = ">=3.13"
+dependencies = ["pydantic>=2.14"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

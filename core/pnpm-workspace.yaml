@@ -1,0 +1,7 @@
+packages:
+  - contract
+  - web
+  - renderer
+  - testing/*
+allowBuilds:
+  sharp: false

@@ -1,0 +1,62 @@
+name: ci
+on:
+  pull_request:
+    paths-ignore: &docs ["**.md", "docs/**"]
+  push:
+    branches: [main]
+    paths-ignore: *docs
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Hai việc core-* xóa packages/ và deploy/ trước, để chắc core đứng được một mình.
+  core-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: core/api}}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rm -rf ../../packages ../../deploy
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: {enable-cache: true, cache-dependency-glob: core/api/uv.lock}
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check ../..
+      - run: uv run --no-sync ruff format --check ../..
+      - run: uv run --no-sync mypy lecture_core ../contract/lecture_contract tests
+      - run: uv run --no-sync pytest
+
+  core-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults: {run: {working-directory: core}}
+    env: {NEXT_TELEMETRY_DISABLED: 1}
+    steps:
+      - uses: actions/checkout@v7
+      - run: rm -rf ../packages ../deploy
+      - uses: pnpm/action-setup@v6.1.1
+        with: {package_json_file: core/package.json}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24, cache: pnpm, cache-dependency-path: core/pnpm-lock.yaml}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - uses: pnpm/action-setup@v6.1.1
+        with: {package_json_file: deploy/package.json}
+      - uses: actions/setup-node@v7
+        with: {node-version: 24}
+      - run: uv run --no-project tools/boundary.py
+      - run: uv run --no-project --with pytest==9.2.0 pytest tools/tests
+      - name: File khóa của bản triển khai còn mới
+        working-directory: deploy
+        run: uv lock --check && pnpm install --frozen-lockfile --lockfile-only
