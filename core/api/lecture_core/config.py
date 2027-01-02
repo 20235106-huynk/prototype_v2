@@ -4,8 +4,10 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 
 from lecture_contract import Price
-from pydantic import Field, ValidationError, field_validator, model_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+API_PREFIX = "/api/v1"
 
 # Mức phí ở spec/core/01, mục 5. Số lượt miễn phí lấy từ v1.
 PRICES = {
@@ -17,6 +19,7 @@ PRICES = {
     "preview_voice": Price(cost=1, free_per_day=30),
 }
 WORKER_SLOTS = {"compose": 3, "read": 3, "video": 1}
+S3_FIELDS = ("s3_endpoint", "s3_bucket", "s3_access_key", "s3_secret_key")
 
 
 class Settings(BaseSettings):
@@ -31,6 +34,15 @@ class Settings(BaseSettings):
     session_days: int = 30
     # File generated/packages.json của bản web đang chạy, để so với package cài ở máy chủ.
     web_packages_file: Path | None = None
+    # Kho file chuẩn S3. Không đặt thì file nằm trên đĩa, chỉ dành cho máy lập trình.
+    s3_endpoint: str | None = None
+    s3_bucket: str | None = None
+    s3_access_key: str | None = None
+    s3_secret_key: SecretStr | None = None
+    s3_region: str = "auto"
+    local_files: Path = Path(".data/files")
+    # Đủ cho một buổi dạy.
+    file_url_seconds: int = Field(default=3 * 60 * 60, ge=60, le=7 * 24 * 60 * 60)
     # Hai bảng dưới nhận JSON và chỉ cần ghi dòng muốn đổi, ví dụ {"slides": {"cost": 8}}.
     prices: dict[str, Price] = PRICES
     worker_slots: dict[Literal["compose", "read", "video"], Annotated[int, Field(ge=1)]] = Field(
@@ -50,12 +62,21 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _real_values_in_prod(self) -> Self:
         if self.environment == "prod":
-            missing = {"database_url", "web_origin", "web_packages_file"} - self.model_fields_set
+            needed = {"database_url", "web_origin", "web_packages_file", *S3_FIELDS}
+            missing = needed - self.model_fields_set
             if missing:
                 names = ", ".join(f"LECTURE_{name.upper()}" for name in sorted(missing))
                 raise ValueError(f"chưa đặt {names}")
             if not self.web_origin.startswith("https://"):
                 raise ValueError("LECTURE_WEB_ORIGIN phải bắt đầu bằng https://")
+        return self
+
+    @model_validator(mode="after")
+    def _whole_s3(self) -> Self:
+        empty = [name for name in S3_FIELDS if not getattr(self, name)]
+        if 0 < len(empty) < len(S3_FIELDS):
+            names = ", ".join(f"LECTURE_{name.upper()}" for name in empty)
+            raise ValueError(f"kho S3 còn thiếu {names}")
         return self
 
     @property

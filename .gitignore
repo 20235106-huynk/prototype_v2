@@ -119,3 +119,6 @@ Desktop.ini
 
 # File do bước build web sinh ra
 core/web/generated/
+
+# File của máy lập trình khi không dùng S3
+.data/

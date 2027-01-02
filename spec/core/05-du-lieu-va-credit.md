@@ -123,7 +123,7 @@ Viết lời đọc xong mà slide đã bị xóa thì bỏ cảnh đó; slide �
 
 ## 5. Thứ tự khóa
 
-Luôn khóa theo thứ tự **bài → lần chạy → người dùng**, bằng `FOR NO KEY UPDATE`. Không giữ khóa trong lúc gọi AI, kho file hay dịch vụ ngoài.
+Luôn khóa theo thứ tự **bài → lần chạy → file → người dùng**, bằng `FOR NO KEY UPDATE`. Không giữ khóa trong lúc gọi AI, kho file hay dịch vụ ngoài.
 
 Loại khóa này không chặn việc thêm dòng trỏ tới bài hay người dùng, nên tránh được lỗi khóa chéo mà v1 phải xử lý bằng cách khóa người dùng trước.
 

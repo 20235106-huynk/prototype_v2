@@ -8,6 +8,7 @@ import re
 import signal
 import sys
 from collections.abc import Awaitable, Callable
+from datetime import timedelta
 
 from alembic import command
 from alembic.config import Config
@@ -16,14 +17,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from lecture_core.accounts import passwords, service
 from lecture_core.accounts.models import Role, User
-from lecture_core.config import load_settings
+from lecture_core.config import API_PREFIX, load_settings
 from lecture_core.credits.models import EntryKind
 from lecture_core.credits.service import change_balance
 from lecture_core.db import create_engine, create_sessions
 from lecture_core.errors import ApiError
+from lecture_core.files.service import sweep
+from lecture_core.files.storage import create_storage
 from lecture_core.packages.registry import load_packages, read_web_packages
 from lecture_core.runs.kinds import RunKinds
-from lecture_core.runs.worker import Worker
+from lecture_core.runs.worker import Job, Worker
 
 
 def migrate() -> None:
@@ -70,7 +73,10 @@ async def run_worker() -> None:
         asyncio.get_running_loop().add_signal_handler(name, stop.set)
     try:
         # Các thẻ sau đưa loại việc của core và của package vào đây.
-        await Worker(settings, create_sessions(engine), RunKinds()).run(stop)
+        sessions = create_sessions(engine)
+        storage = create_storage(settings, API_PREFIX)
+        jobs = [Job(timedelta(hours=1), lambda: sweep(sessions, storage))]
+        await Worker(settings, sessions, RunKinds(), jobs=jobs).run(stop)
     finally:
         await engine.dispose()
 

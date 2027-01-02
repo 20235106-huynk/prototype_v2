@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 import httpx2
 import psycopg
 import pytest
+from fastapi import FastAPI
 from lecture_core.accounts.models import User
 from lecture_core.config import Settings
 from lecture_core.credits.models import CreditEntry, EntryKind, QuotaUse
@@ -24,7 +25,7 @@ from lecture_core.lessons.models import Lesson
 from lecture_core.runs import service
 from lecture_core.runs.kinds import RunKinds, RunResult
 from lecture_core.runs.models import Run, RunStatus
-from lecture_core.runs.worker import Worker
+from lecture_core.runs.worker import Job, Worker
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -623,3 +624,20 @@ async def test_api(
     assert (await client.get(f"runs/{theirs.id}")).status_code == 404
     assert (await client.post(f"runs/{theirs.id}/cancel")).status_code == 404
     assert (await reload(sessions, theirs)).status == "queued"
+
+
+async def test_viec_dinh_ky(app: FastAPI) -> None:
+    times = 0
+    stop = asyncio.Event()
+
+    async def job() -> None:
+        nonlocal times
+        times += 1
+        if times == 1:
+            raise RuntimeError("hỏng một lần")
+        stop.set()
+
+    jobs = [Job(timedelta(milliseconds=10), job)]
+    async with asyncio.timeout(5):
+        await Worker(app.state.settings, app.state.sessions, fake.KINDS, jobs=jobs).run(stop)
+    assert times >= 2  # lỗi một lần thì lần sau vẫn chạy

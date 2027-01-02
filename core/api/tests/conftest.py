@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
+from pathlib import Path
 
 import httpx2
 import psycopg
@@ -52,11 +53,11 @@ def settings() -> Iterator[Settings]:
 
 
 @pytest.fixture
-def clean_db(settings: Settings) -> Settings:
+def clean_db(settings: Settings, tmp_path: Path) -> Settings:
     tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
     with connect(TEST_DB) as db:
         db.execute(f"TRUNCATE {tables}".encode())
-    return settings
+    return settings.model_copy(update={"local_files": tmp_path / "files"})
 
 
 @pytest.fixture
