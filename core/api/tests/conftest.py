@@ -16,6 +16,8 @@ from lecture_core.db import Base
 from sqlalchemy import make_url
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from tests import fake
+
 ORIGIN = "http://localhost:3010"
 PASSWORD = "mat-khau-dung"
 # Chỉ lấy máy chủ từ biến môi trường. Tên cơ sở dữ liệu cố định, vì test xóa sạch mọi bảng.
@@ -42,6 +44,8 @@ def settings() -> Iterator[Settings]:
     with connect("postgres") as db:
         db.execute(f"DROP DATABASE IF EXISTS {TEST_DB} WITH (FORCE)")
         db.execute(f"CREATE DATABASE {TEST_DB}")
+        # Không đợi ghi xuống đĩa cho nhanh; khóa và giao dịch vẫn như thật.
+        db.execute(f"ALTER DATABASE {TEST_DB} SET synchronous_commit = off")
     os.environ["LECTURE_DATABASE_URL"] = URL.render_as_string(hide_password=False)
     migrate()
     yield Settings()
@@ -57,7 +61,7 @@ def clean_db(settings: Settings) -> Settings:
 
 @pytest.fixture
 async def app(clean_db: Settings) -> AsyncIterator[FastAPI]:
-    app = create_app(clean_db)
+    app = create_app(clean_db, fake.KINDS)
     async with app.router.lifespan_context(app):
         yield app
 

@@ -19,12 +19,13 @@ Cần `uv`, Node 24 và `pnpm`.
 make setup          # cài thư viện của core
 make db             # PostgreSQL ở cổng 5433, cần Docker
 make dev-api        # http://localhost:8010/api/v1/docs
+make dev-worker     # chạy các việc nền
 make dev-web        # http://localhost:3010
 make dev-renderer   # http://localhost:3100/health
 make check          # kiểm tra nhanh trước khi đẩy code
 make lock           # sau khi đổi thư viện
 ```
 
-Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --name "<tên>"`. Test máy chủ: `cd core/api && uv run pytest`, dùng cơ sở dữ liệu riêng `lecture_test`.
+Tạo tài khoản: `cd core/api && uv run lecture-core create-user <email> --name "<tên>"`. Cấp credit: `uv run lecture-core grant-credits <email> 100 --reason "Dùng thử"`. Test máy chủ: `cd core/api && uv run pytest`, dùng cơ sở dữ liệu riêng `lecture_test`.
 
 Kiểm kiểu và build web chạy trên GitHub Actions.

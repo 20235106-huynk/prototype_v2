@@ -121,7 +121,7 @@ Dùng SSE. Máy chủ bắt đầu nghe trước rồi mới đọc trạng thá
 | 402 | `not_enough_credit` |
 | 403 | `bad_origin`, `account_locked` |
 | 404 | `not_found` |
-| 409 | `version_conflict`, `content_locked`, `run_active`, `not_ready`, `cost_changed`, `in_use`, `package_unavailable` |
+| 409 | `version_conflict`, `content_locked`, `run_active`, `not_ready`, `cost_changed`, `request_reused`, `in_use`, `package_unavailable` |
 | 413 | `file_too_large` |
 | 422 | `invalid_input` kèm vị trí ô sai; `wrong_password`: mật khẩu hiện tại sai khi đổi mật khẩu; `unreadable_file` |
 | 429 | `too_many_requests` kèm `Retry-After` |

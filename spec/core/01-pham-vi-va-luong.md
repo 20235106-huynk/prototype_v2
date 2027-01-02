@@ -94,6 +94,7 @@ Mức phí dưới đây lấy từ v1, chủ dự án chốt dùng tạm ngày 
 | Làm video lần đầu | 15 |
 | Cập nhật video | 2, cộng 1 mỗi slide phải đọc lại, tối đa 15 |
 
+- Lượt miễn phí mỗi ngày, lấy từ v1: đề xuất dàn ý 15, viết lời đọc 10, nghe thử 30. Đổi được trong cấu hình.
 - Lần chạy lỗi do hệ thống thì được hoàn đủ, đúng một lần cho mỗi lần chạy.
 - Giáo viên bấm **Dừng**: chưa bắt đầu xử lý thì hoàn đủ, đã bắt đầu thì không hoàn.
 - Package khai báo giá cho việc riêng của nó. Core hiện giá, trừ và hoàn.
