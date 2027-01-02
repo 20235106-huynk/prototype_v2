@@ -1,0 +1,31 @@
+:root {
+  --text: #1c2430;
+  --muted: #55606f;
+  --line: #8a94a3;
+  --surface: #ffffff;
+  --page: #f4f6f9;
+  --primary: #1d5fbf;
+  --primary-strong: #174c99;
+  --danger: #b3261e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

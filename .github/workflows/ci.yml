@@ -17,6 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults: {run: {working-directory: core/api}}
+    services:
+      postgres:
+        image: postgres:17
+        env: {POSTGRES_USER: lecture, POSTGRES_PASSWORD: lecture}
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 3s --health-retries 15
     steps:
       - uses: actions/checkout@v7
       - run: rm -rf ../../packages ../../deploy
